@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CALIBRATE // Poker Dojo Pro (38 Unidades)</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --bg-main: #090b0f;
+      --bg-panel: rgba(17, 21, 28, 0.76);
+      --bg-card: rgba(22, 27, 36, 0.86);
+      --bg-hover: rgba(35, 43, 58, 0.94);
+      --border: rgba(255, 255, 255, 0.12);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #3b82f6;
+      --accent-dark: #1d4ed8;
+      --accent-dim: rgba(59, 130, 246, 0.2);
+      --green: #10b981;
+      --green-dark: #047857;
+      --green-dim: rgba(16, 185, 129, 0.18);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.18);
+      --amber: #f59e0b;
+      --amber-dark: #b45309;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    @keyframes dealCard {
+      0% { opacity: 0; transform: translateY(-16px) scale(0.88) rotate(-4deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+    }
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .anim-slide { animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .hidden { display: none !important; }
+
+    /* Barra del ecosistema */
+    .ecosystem-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 8px 12px; margin-bottom: 1.2rem;
+      border-radius: 999px; flex-wrap: wrap;
+    }
+    .ecosystem-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .eco-link {
+      display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px;
+      border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+      text-decoration: none; color: rgba(241, 245, 249, 0.72);
+      border: 1px solid transparent; transition: all 0.2s ease;
+    }
+    .eco-link svg { width: 15px; height: 15px; }
+    .eco-link:hover { color: #fff; background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.14); }
+    .eco-link.active { color: #fff; background: rgba(59, 130, 246, 0.22); border-color: rgba(59, 130, 246, 0.5); }
+    .eco-badge { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(241,245,249,0.45); padding-right: 8px; }
+
+    /* Sub-navegación interna del Dojo */
+    .dojo-subnav { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+    .subtab-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--bg-panel); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); color: var(--text-secondary);
+      padding: 10px 16px; border-radius: 99px; font-family: var(--font-mono);
+      font-size: 0.76rem; font-weight: 700; cursor: pointer; transition: all 0.15s;
+    }
+    .subtab-btn svg { width: 15px; height: 15px; }
+    .subtab-btn:hover { color: #fff; border-color: rgba(255,255,255,0.25); }
+    .subtab-btn.active { background: var(--accent-dim); border-color: var(--accent); color: #fff; }
+    .badge-err { background: var(--red); color: #fff; font-size: 0.65rem; padding: 1px 7px; border-radius: 99px; }
+
+    .btn-ghost {
+      background: transparent; border: 1px solid var(--border); color: var(--text-secondary);
+      padding: 7px 14px; border-radius: 99px; font-family: var(--font-mono);
+      font-size: 0.74rem; cursor: pointer; transition: all 0.15s ease; text-decoration: none;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: #fff; background: var(--accent-dim); }
+
+    .btn-action {
+      background: var(--accent); color: #fff; border: none; border-bottom: 4px solid var(--accent-dark);
+      padding: 11px 22px; border-radius: 12px; font-family: var(--font-mono); font-size: 0.8rem;
+      font-weight: 700; cursor: pointer; transition: transform 0.1s;
+    }
+    .btn-action:active { transform: translateY(2px); border-bottom-width: 2px; }
+    .btn-action:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-action.green { background: var(--green); color: #062118; border-bottom-color: var(--green-dark); }
+
+    .dojo-banner {
+      background: var(--bg-panel); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 18px; padding: 20px 24px;
+      margin-bottom: 24px; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 14px;
+    }
+    .dojo-banner h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; }
+    .dojo-banner p { color: var(--text-secondary); font-size: 0.88rem; margin-top: 3px; }
+
+    /* Sendero estilo Duolingo */
+    .unit-section { margin-bottom: 36px; }
+    .unit-header-bar {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(16, 185, 129, 0.12));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 4px solid rgba(59, 130, 246, 0.45);
+      border-radius: 16px; padding: 14px 20px;
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 24px; flex-wrap: wrap; gap: 8px;
+    }
+    .unit-header-bar.zero-tier {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(59, 130, 246, 0.14));
+      border-bottom-color: rgba(16, 185, 129, 0.55);
+    }
+    .unit-header-bar.pro-tier {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(59, 130, 246, 0.16));
+      border-bottom-color: rgba(245, 158, 11, 0.55);
+    }
+    .unit-kicker { font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent); font-weight: 700; letter-spacing: 0.08em; }
+    .zero-tier .unit-kicker { color: var(--green); }
+    .pro-tier .unit-kicker { color: var(--amber); }
+    .unit-name { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+    .unit-lvl { font-family: var(--font-mono); font-size: 0.7rem; padding: 3px 10px; border-radius: 99px; background: rgba(9,11,15,0.65); border: 1px solid var(--border); color: var(--text-secondary); }
+
+    .path-stage { display: grid; grid-template-columns: 1fr 220px; gap: 20px; align-items: center; }
+    @media (max-width: 720px) { .path-stage { grid-template-columns: 1fr; } }
+
+    .path-column { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 8px 0; }
+    .node-wrapper { position: relative; display: flex; flex-direction: column; align-items: center; transition: transform 0.2s ease; }
+    .node-wrapper.pos-0 { transform: translateX(0px); }
+    .node-wrapper.pos-1 { transform: translateX(48px); }
+    .node-wrapper.pos-2 { transform: translateX(22px); }
+    .node-wrapper.pos-3 { transform: translateX(-34px); }
+    .node-wrapper.pos-4 { transform: translateX(-52px); }
+
+    .start-bubble {
+      position: relative; background: #111827; border: 2px solid var(--green); color: var(--green);
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800;
+      padding: 4px 12px; border-radius: 10px; margin-bottom: 8px; letter-spacing: 0.08em;
+      animation: floatBob 1.8s ease-in-out infinite; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+    }
+    .start-bubble::after {
+      content: ""; position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%);
+      border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 7px solid var(--green);
+    }
+
+    .duo-node-btn {
+      width: 68px; height: 62px; border-radius: 50%; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-family: var(--font-mono);
+      font-weight: 800; font-size: 0.88rem; position: relative; transition: transform 0.12s ease;
+    }
+    .duo-node-btn:active:not(:disabled) { transform: translateY(4px); }
+    .duo-node-btn:disabled { cursor: not-allowed; }
+    .duo-node-btn.done { background: var(--green); color: #062118; border-bottom: 6px solid var(--green-dark); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3); }
+    .duo-node-btn.current { background: var(--accent); color: #fff; border-bottom: 6px solid var(--accent-dark); box-shadow: 0 8px 24px rgba(59, 130, 246, 0.45); }
+    .duo-node-btn.locked { background: #1e293b; color: #64748b; border-bottom: 6px solid #0f172a; }
+
+    .node-label { margin-top: 6px; font-size: 0.78rem; font-weight: 600; color: var(--text-primary); text-align: center; max-width: 195px; }
+    .node-sub { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); }
+
+    .chest-node {
+      margin-top: 4px; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35);
+      border-bottom: 4px solid rgba(180, 83, 9, 0.6); border-radius: 14px; padding: 8px 16px;
+      display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 0.72rem; color: var(--amber);
+    }
+
+    .mascot-card {
+      background: var(--bg-panel); backdrop-filter: blur(14px); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px; text-align: center; display: flex;
+      flex-direction: column; align-items: center; gap: 10px;
+    }
+    .mascot-caption { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-secondary); line-height: 1.4; }
+
+    /* Laboratorio de Probabilidad & Bayes */
+    .lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+    .lab-card {
+      background: var(--bg-panel); backdrop-filter: blur(16px); border: 1px solid var(--border);
+      border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .lab-card h3 { font-size: 1.05rem; }
+    .lab-card p.desc { font-size: 0.84rem; color: var(--text-secondary); }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field-group { display: flex; flex-direction: column; gap: 4px; }
+    .field-group label { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); }
+    .field-input {
+      background: rgba(9, 11, 15, 0.75); border: 1px solid var(--border); color: var(--text-primary);
+      padding: 9px 11px; border-radius: 8px; font-family: var(--font-mono); font-size: 0.84rem;
+    }
+    .result-box {
+      background: rgba(9, 11, 15, 0.8); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.6;
+    }
+
+    /* Glosario */
+    .glossary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .gloss-card {
+      background: var(--bg-panel); backdrop-filter: blur(16px); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .gloss-tag { font-family: var(--font-mono); font-size: 0.68rem; color: var(--amber); text-transform: uppercase; letter-spacing: 0.06em; }
+    .gloss-title { font-size: 1rem; font-weight: 700; }
+    .gloss-body { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.55; }
+    .gloss-ex { background: rgba(9, 11, 15, 0.7); border-left: 3px solid var(--accent); padding: 8px 10px; border-radius: 0 8px 8px 0; font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-primary); }
+
+    /* Arena */
+    .arena-wrapper { max-width: 840px; margin: 0 auto; }
+    .arena-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+    .progress-track { flex: 1; height: 8px; background: var(--bg-card); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--green); width: 0%; transition: width 0.35s ease; }
+    .lives-indicator { font-family: var(--font-mono); font-size: 0.84rem; color: var(--red); font-weight: 700; }
+
+    .theory-card, .spot-card {
+      background: var(--bg-panel); backdrop-filter: blur(18px); border: 1px solid var(--border);
+      border-radius: 18px; padding: 28px;
+    }
+    .theory-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .slide-counter { font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-muted); background: var(--bg-card); padding: 4px 10px; border-radius: 99px; border: 1px solid var(--border); }
+    .theory-title { font-size: 1.35rem; font-weight: 700; margin-bottom: 14px; }
+    .theory-body { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.7; margin-bottom: 22px; }
+    .theory-body strong { color: var(--text-primary); }
+    .visual-stage { background: rgba(9, 11, 15, 0.75); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 165px; }
+    .theory-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 16px; border-top: 1px solid var(--border); }
+
+    .rank-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; width: 100%; }
+    .rank-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .rank-name { font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent); font-weight: 600; }
+    .mini-cards { display: flex; gap: 4px; }
+    .mini-card { width: 26px; height: 36px; background: #f8fafc; color: #0f172a; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; animation: dealCard 0.35s ease backwards; }
+    .mini-card.red { color: #dc2626; }
+
+    .streets-timeline { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 8px; flex-wrap: wrap; }
+    .street-node { flex: 1; min-width: 120px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+    .street-node.active { border-color: var(--accent); background: var(--accent-dim); }
+    .street-label { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; }
+    .street-sub { font-size: 0.72rem; color: var(--text-secondary); margin-top: 4px; }
+
+    .poker-table { background: radial-gradient(circle at center, #13352b 0%, #0a1815 100%); border: 2px solid rgba(16, 185, 129, 0.25); border-radius: 16px; padding: 24px; margin-bottom: 22px; display: flex; flex-direction: column; gap: 20px; }
+    .table-meta { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+    .pot-display { color: var(--amber); font-weight: 700; font-size: 0.9rem; }
+    .cards-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .card-group { display: flex; flex-direction: column; gap: 6px; }
+    .card-label { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .cards-container { display: flex; gap: 8px; }
+    .playing-card { width: 52px; height: 74px; background: #f8fafc; color: #0f172a; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--font-mono); font-weight: 700; font-size: 1.05rem; box-shadow: 0 6px 16px rgba(0,0,0,0.45); animation: dealCard 0.35s ease backwards; }
+    .playing-card.red { color: #dc2626; }
+    .playing-card.empty { background: rgba(255,255,255,0.04); border: 1px dashed rgba(255,255,255,0.18); color: transparent; box-shadow: none; animation: none; }
+
+    .spot-prompt { font-size: 1.02rem; font-weight: 500; margin-bottom: 18px; }
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    .option-btn { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary); padding: 14px 16px; border-radius: 10px; font-family: var(--font-mono); font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+    .option-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--bg-hover); }
+    .option-btn.correct { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+    .option-btn.wrong { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+
+    .slider-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .slider-header { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.9rem; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .feedback-panel { margin-top: 20px; padding: 16px; border-radius: 10px; border: 1px solid var(--border); font-size: 0.92rem; display: flex; flex-direction: column; gap: 10px; animation: fadeSlideUp 0.25s ease; }
+    .feedback-panel.ok { background: var(--green-dim); border-color: var(--green); }
+    .feedback-panel.err { background: var(--red-dim); border-color: var(--red); }
+    .feedback-title { font-family: var(--font-mono); font-weight: 700; font-size: 0.84rem; text-transform: uppercase; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; z-index: 100; }
+    .modal-box { background: #11151c; border: 1px solid var(--border); border-radius: 14px; padding: 24px; width: 100%; max-width: 440px; }
+    .modal-box h3 { font-size: 1.05rem; margin-bottom: 8px; }
+    .modal-box p { font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 16px; }
+    .input-field { width: 100%; background: var(--bg-main); border: 1px solid var(--border); color: var(--text-primary); padding: 10px 12px; border-radius: 8px; font-family: var(--font-mono); font-size: 0.82rem; margin-bottom: 16px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <header class="topbar glass">
+    <div class="brand">
+      <div class="brand-icon"><i data-lucide="graduation-cap"></i></div>
+      <div>
+        <span class="brand-title">CALIBRATE</span>
+        <span class="brand-tag">POKER DOJO · 38 UNIDADES</span>
+      </div>
+    </div>
+
+    <div class="wallet-panel">
+      <div class="stat">
+        <span class="stat-label">XP</span>
+        <span class="stat-value" id="ui-xp">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">LECCIONES</span>
+        <span class="stat-value muted" id="ui-progress">0/190</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">MOTOR</span>
+        <span class="stat-value muted" id="ui-engine">LOCAL</span>
+      </div>
+      <button class="btn-icon glass-btn" onclick="openApiModal()" title="Configurar Gemini API">
+        <i data-lucide="key-round"></i>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="ecosystem-bar glass">
+      <div class="ecosystem-links">
+        <a href="index.html" class="eco-link"><i data-lucide="activity"></i> Terminal &amp; Mercados</a>
+        <a href="poker-dojo.html" class="eco-link active"><i data-lucide="graduation-cap"></i> Poker Dojo</a>
+        <a href="poker-table.html" class="eco-link"><i data-lucide="spade"></i> Mesa Poker 6-Max</a>
+        <a href="virtuals.html" class="eco-link"><i data-lucide="trophy"></i> Deportes Virtuales</a>
+        <a href="casino-lab.html" class="eco-link"><i data-lucide="dices"></i> Casino Lab</a>
+      </div>
+      <span class="eco-badge">ECOSISTEMA CALIBRATE</span>
+    </nav>
+
+    <div class="dojo-subnav" id="dojo-subnav">
+      <button class="subtab-btn active" id="sub-path" onclick="switchSubtab('path')"><i data-lucide="map"></i> Sendero (38 Uds.)</button>
+      <button class="subtab-btn" id="sub-prob" onclick="switchSubtab('prob')"><i data-lucide="calculator"></i> Probabilidad &amp; +EV</button>
+      <button class="subtab-btn" id="sub-review" onclick="switchSubtab('review')"><i data-lucide="rotate-ccw"></i> Repaso de Errores <span class="badge-err" id="err-badge">0</span></button>
+      <button class="subtab-btn" id="sub-glossary" onclick="switchSubtab('glossary')"><i data-lucide="book-open"></i> Glosario</button>
+    </div>
+
+    <!-- 1. SENDERO DE 38 UNIDADES -->
+    <section id="view-map">
+      <div class="dojo-banner">
+        <div>
+          <h1>Sendero Lineal: De Cero Absoluto a Gran Maestro</h1>
+          <p>38 Unidades · 190 Lecciones · Empieza desde qué es una carta y una ciega (bb), avanza por matemáticas paso a paso y llega hasta GTO, combinatoria, ICM y modelado probabilístico.</p>
+        </div>
+        <button class="btn-ghost" onclick="unlockAllDev()">DESBLOQUEAR TODO</button>
+      </div>
+
+      <div id="units-container"></div>
+    </section>
+
+    <!-- 2. LABORATORIO DE PROBABILIDAD, +EV Y BAYES -->
+    <section class="hidden" id="view-prob">
+      <div class="dojo-banner">
+        <div>
+          <h1>Laboratorio de Probabilidad, +EV y Bayes</h1>
+          <p>Calcula el valor esperado de una apuesta, el porcentaje mínimo de Pot Odds y cómo actualizar una probabilidad ante nueva evidencia.</p>
+        </div>
+      </div>
+
+      <div class="lab-grid">
+        <div class="lab-card">
+          <h3>Calculadora de Valor Esperado (+EV) y Pot Odds</h3>
+          <p class="desc">Compara tu probabilidad real estimada contra la cuota o el tamaño de la apuesta.</p>
+          <div class="field-row">
+            <div class="field-group">
+              <label>TU PROBABILIDAD REAL (%)</label>
+              <input type="number" id="ev-prob" class="field-input" value="55" min="1" max="99">
+            </div>
+            <div class="field-group">
+              <label>CUOTA DECIMAL (ej. 2.10)</label>
+              <input type="number" id="ev-odd" class="field-input" value="2.10" min="1.01" step="0.05">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label>MONTO A ARRIESGAR ($)</label>
+              <input type="number" id="ev-stake" class="field-input" value="50" min="1">
+            </div>
+            <div class="field-group">
+              <label>BOTE ACTUAL (POT ODDS)</label>
+              <input type="number" id="ev-pot" class="field-input" value="100" min="0">
+            </div>
+          </div>
+          <button class="btn-action" onclick="calcEV()">CALCULAR +EV Y ODDS</button>
+          <div class="result-box" id="ev-output">Ingresa valores y presiona calcular.</div>
+        </div>
+
+        <div class="lab-card">
+          <h3>Actualización Bayesiana (Evidencia Nueva)</h3>
+          <p class="desc">Ajusta una probabilidad inicial (<em>Prior</em>) cuando aparece un dato o señal nueva.</p>
+          <div class="field-row">
+            <div class="field-group">
+              <label>PRIOR INICIAL (%)</label>
+              <input type="number" id="bayes-prior" class="field-input" value="40" min="1" max="99">
+            </div>
+            <div class="field-group">
+              <label>PESO DE EVIDENCIA (0.2 a 3.0)</label>
+              <input type="number" id="bayes-lr" class="field-input" value="1.6" min="0.1" max="5" step="0.1">
+            </div>
+          </div>
+          <div class="field-group">
+            <label>DIRECCIÓN DE LA EVIDENCIA</label>
+            <select id="bayes-dir" class="field-input">
+              <option value="up">Favorece el evento (Aumenta probabilidad)</option>
+              <option value="down">En contra del evento (Reduce probabilidad)</option>
+            </select>
+          </div>
+          <button class="btn-action green" onclick="calcBayes()">ACTUALIZAR PROBABILIDAD</button>
+          <div class="result-box" id="bayes-output">Calcula cómo cambia tu estimación ante nueva información.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. REPASO ACTIVO DE ERRORES -->
+    <section class="hidden" id="view-review">
+      <div class="dojo-banner">
+        <div>
+          <h1>Repaso Activo de Errores</h1>
+          <p>Aquí se guardan automáticamente las preguntas donde fallaste para que las practiques hasta dominarlas.</p>
+        </div>
+        <button class="btn-ghost" onclick="clearMistakes()">VACIAR LISTA</button>
+      </div>
+      <div class="lab-grid" id="mistakes-list"></div>
+    </section>
+
+    <!-- 4. GLOSARIO COMPARADOR -->
+    <section class="hidden" id="view-glossary">
+      <div class="dojo-banner">
+        <div>
+          <h1>Glosario de Poker y Probabilidad</h1>
+          <p>Conceptos esenciales explicados sin rodeos con ejemplos prácticos.</p>
+        </div>
+      </div>
+      <div class="glossary-grid" id="glossary-grid"></div>
+    </section>
+
+    <!-- ARENA DE APRENDIZAJE -->
+    <section class="hidden" id="view-arena">
+      <div class="arena-wrapper">
+        <div class="arena-header">
+          <button class="btn-ghost" onclick="exitArena()">SALIR</button>
+          <div class="progress-track">
+            <div class="progress-fill" id="arena-progress"></div>
+          </div>
+          <div class="lives-indicator" id="arena-lives">FASE: CLASE</div>
+        </div>
+
+        <div class="theory-card anim-slide" id="step-theory">
+          <div class="theory-header">
+            <span class="unit-kicker" id="theory-unit">UNIDAD 1</span>
+            <span class="slide-counter" id="theory-counter">CLASE 1 / 2</span>
+          </div>
+          <h2 class="theory-title" id="theory-title">Título</h2>
+          <div class="theory-body" id="theory-body"></div>
+          <div class="visual-stage" id="theory-visual"></div>
+          <div class="theory-footer">
+            <button class="btn-ghost" id="btn-prev-slide" onclick="prevSlide()">ANTERIOR</button>
+            <button class="btn-action" id="btn-next-slide" onclick="nextSlide()">SIGUIENTE</button>
+          </div>
+        </div>
+
+        <div class="spot-card hidden anim-slide" id="step-spot">
+          <div class="poker-table">
+            <div class="table-meta">
+              <span id="spot-pos">POSICIÓN: BTN</span>
+              <span class="pot-display" id="spot-pot">BOTE: 10bb</span>
+              <span id="spot-villain">RIVAL: ESTÁNDAR</span>
+            </div>
+            <div class="cards-row">
+              <div class="card-group">
+                <span class="card-label">TU MANO</span>
+                <div class="cards-container" id="hero-cards"></div>
+              </div>
+              <div class="card-group">
+                <span class="card-label">BOARD</span>
+                <div class="cards-container" id="board-cards"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="spot-prompt" id="spot-question">Cargando escenario...</div>
+          <div class="options-grid hidden" id="options-container"></div>
+
+          <div class="slider-box hidden" id="slider-container">
+            <div class="slider-header">
+              <span>Tu estimación matemática:</span>
+              <strong id="slider-val">25%</strong>
+            </div>
+            <input type="range" id="equity-slider" min="0" max="100" value="25" oninput="updateSliderLabel(this.value)">
+            <button class="btn-action" id="btn-submit-slider" onclick="submitSliderAnswer()">CONFIRMAR ESTIMACIÓN</button>
+          </div>
+
+          <div class="feedback-panel hidden" id="feedback-box">
+            <div class="feedback-title" id="feedback-title"></div>
+            <div id="feedback-text"></div>
+            <div style="margin-top: 8px;">
+              <button class="btn-action" onclick="nextSpot()">SIGUIENTE EJERCICIO</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="theory-card hidden anim-slide" id="step-summary">
+          <div class="unit-kicker">LECCIÓN FINALIZADA</div>
+          <h2 class="theory-title" id="summary-title" style="margin-top:8px;">Lección Completada</h2>
+          <div class="theory-body" id="summary-stats"></div>
+          <button class="btn-action" onclick="exitArena()">VOLVER AL SENDERO</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL API KEY -->
+  <div class="modal-overlay hidden" id="api-modal">
+    <div class="modal-box">
+      <h3>Motor Generativo (Gemini API)</h3>
+      <p>Ingresa tu clave de Google AI Studio (AIza...) para generar ejercicios infinitos. Si queda vacío, se usa el motor local.</p>
+      <input type="password" id="api-key-input" class="input-field" placeholder="AIzaSy..." />
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="closeApiModal()">CANCELAR</button>
+        <button class="btn-action" onclick="saveApiKey()">GUARDAR</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 38 UNIDADES (190 LECCIONES): 8 UNIDADES CERO ABSOLUTO + 30 EXISTENTES
+    // =========================================================================
+    const UNITS_META = [
+      // --- NUEVAS 8 UNIDADES: CERO ABSOLUTO A BASE SÓLIDA ---
+      {
+        unit: 1, title: "Cero Absoluto: La Mesa, Cartas y 'bb'", level: "Cero Absoluto", visual: "streets-flow",
+        tip: "Aquí no hay cálculos todavía: aprende qué es una mano, qué significa 'bb' y cómo fluye una ronda.",
+        customBody1: "En Texas Hold'em recibes <strong>2 cartas privadas</strong> y en el centro se reparten hasta <strong>5 cartas comunitarias</strong>. Tu objetivo es formar la mejor combinación de <strong>5 cartas</strong>. Además, todo en póker se mide en <strong>bb (Big Blinds / Ciegas Grandes)</strong>: si la ciega grande vale $2, entonces 1bb = $2 y 5bb = $10.",
+        customBody2: "Una mano tiene 4 rondas llamadas calles: <strong>Preflop</strong> (tus 2 cartas), <strong>Flop</strong> (salen 3 comunitarias), <strong>Turn</strong> (4ª carta) y <strong>River</strong> (5ª carta). En tu turno puedes hacer <strong>Fold</strong> (retirarte), <strong>Check</strong> (pasar si nadie apostó), <strong>Call</strong> (igualar), <strong>Bet</strong> (apostar) o <strong>Raise</strong> (subir)."
+      },
+      {
+        unit: 2, title: "Ranking de Manos, Kicker y Notación", level: "Cero Absoluto", visual: "hand-hierarchy-top",
+        tip: "Domina qué jugada vence a cuál y cómo desempata el Kicker antes de entrar a un bote.",
+        customBody1: "El orden de fuerza de menor a mayor es: <strong>Carta Alta < Par < Doble Par < Trío < Escalera < Color (Flush) < Full House < Póker < Escalera de Color</strong>. Recuerda siempre: <strong>Color vence a Escalera</strong> y <strong>Full House vence a Color</strong>.",
+        customBody2: "Si dos jugadores tienen el mismo par (por ejemplo, Par de Reyes), gana quien tenga la siguiente carta más alta, llamada <strong>Kicker</strong>. Además, en notación: <strong>AKs</strong> significa mismo palo (<em>Suited</em>) y <strong>AKo</strong> distinto palo (<em>Offsuit</em>)."
+      },
+      {
+        unit: 3, title: "La Posición en la Mesa (UTG a BTN)", level: "Cero Absoluto", visual: "table-6max",
+        tip: "Actuar de último es tener información gratis. El Botón (BTN) es el asiento más rentable.",
+        customBody1: "En una mesa de 6 jugadores los asientos son: <strong>UTG</strong> (primero en hablar), <strong>MP</strong>, <strong>CO</strong> (Cutoff), <strong>BTN</strong> (Botón), <strong>SB</strong> (Ciega Pequeña) y <strong>BB</strong> (Ciega Grande). Después del Flop, el <strong>BTN</strong> siempre habla de último.",
+        customBody2: "Si hablas después de tu rival estás <strong>IP (En Posición)</strong>; si hablas antes estás <strong>OOP (Fuera de Posición)</strong>. En UTG juega solo manos muy fuertes; en el Botón puedes jugar muchas más manos."
+      },
+      {
+        unit: 4, title: "Aritmética de Póker: Contar Outs y Regla 4/2", level: "Cero Absoluto", visual: "hand-hierarchy-low",
+        tip: "Antes de los Pot Odds, aprende a contar tus cartas salvadoras (Outs) y multiplicar por 2 o 4.",
+        customBody1: "Un <strong>Out</strong> es cualquier carta que queda en la baraja y completa tu jugada. Una baraja tiene 13 cartas de cada palo: si ves 4 corazones (2 tuyos + 2 en la mesa), te quedan <strong>13 - 4 = 9 Outs</strong> para hacer Color. Una escalera abierta por dos puntas tiene <strong>8 Outs</strong>.",
+        customBody2: "Para convertir Outs en porcentaje aproximado (tu <strong>Equity</strong>): en el <strong>Flop</strong> (quedan 2 cartas) multiplica <strong>Outs × 4</strong>. En el <strong>Turn</strong> (queda 1 carta) multiplica <strong>Outs × 2</strong>. Ejemplo: 9 Outs en el Turn = 9 × 2 = <strong>18%</strong>."
+      },
+      {
+        unit: 5, title: "Pot Odds desde Cero (Fórmula Paso a Paso)", level: "Cero Absoluto", visual: "pot-odds-bar",
+        tip: "Ahora sí: divide lo que pagas entre el bote final para saber si un Call es rentable.",
+        customBody1: "Las <strong>Pot Odds</strong> te dicen qué % mínimo necesitas ganar para que pagar no pierda dinero. Fórmula: <strong>Apuesta a pagar ÷ (Bote actual + Apuesta rival + Tu pago)</strong>. Ejemplo: bote 10bb, rival apuesta 5bb -> pagas 5bb para un bote total de 20bb -> <strong>5 ÷ 20 = 25%</strong>.",
+        customBody2: "Regla de decisión: si tu <strong>Equity (Unidad 4) > Pot Odds</strong>, haces <strong>CALL</strong>. Si tu Equity es menor, haces <strong>FOLD</strong>. Atajos: apuesta de 33% Pot = 20% | 50% Pot = 25% | 100% Pot = 33%."
+      },
+      {
+        unit: 6, title: "Tus Primeras Decisiones Preflop (Sin Limp)", level: "Cero Absoluto", visual: "actions-flow",
+        tip: "Nunca hagas Limp (pagar solo 1bb): entra subiendo para tomar la iniciativa o retírate.",
+        customBody1: "Hacer <strong>Limp</strong> es pagar solo 1bb cuando nadie ha subido. Es el error más común de novato porque regalas iniciativa y dejas entrar a todos barato. Si tu mano es buena para jugar, haz <strong>Open Raise</strong> a 2.5bb o 3bb.",
+        customBody2: "Si alguien ya subió y tú tienes una mano premium (AA, KK, QQ, AK), vuelve a subir (<strong>3-Bet</strong> a ~3x su apuesta). En la Ciega Grande (BB), como ya pusiste 1bb, te cuesta menos pagar y puedes defender más manos."
+      },
+      {
+        unit: 7, title: "Lectura Básica del Flop: Seco vs Mojado y C-Bet", level: "Cero Absoluto", visual: "streets-flow",
+        tip: "Distingue si el tablero es peligroso o tranquilo antes de apostar.",
+        customBody1: "Un <strong>Board Seco</strong> (ej: K♠ 7♦ 2♣) tiene cartas separadas y de distinto palo: casi nadie liga proyectos. Un <strong>Board Mojado</strong> (ej: J♥ T♥ 8♠) está lleno de proyectos de escalera y color.",
+        customBody2: "Si tú fuiste quien subió Preflop y apuestas en el Flop, haces una <strong>C-Bet (Apuesta de Continuación)</strong>. Solo existen dos razones válidas para apostar: <strong>por Valor</strong> (que te pague alguien peor) o <strong>de Farol</strong> (que se retire alguien mejor)."
+      },
+      {
+        unit: 8, title: "Mentalidad Base: +EV, Rangos e Implied Odds", level: "Cero Absoluto", visual: "kicker-demo",
+        tip: "Juzga tus jugadas por si ganan dinero a largo plazo (+EV), no por si tuviste mala suerte hoy.",
+        customBody1: "El <strong>EV (Valor Esperado)</strong> mide cuánto ganas en promedio repitiendo la misma decisión miles de veces. Ir All-in con 80% a favor y perder por una carta en el River sigue siendo una jugada perfecta (<strong>+EV</strong>).",
+        customBody2: "Nunca adivines una sola mano del rival: piensa en <strong>Rangos</strong> (todas las manos que jugaría así). Además, con stacks profundos (100bb+), considera las <strong>Implied Odds</strong>: el dinero extra que ganarás si ligas tu mano oculta."
+      },
+
+      // --- TUS 30 UNIDADES ORIGINALES (AHORA UNIDADES 9 A 38) ---
+      { unit: 9, title: "Repaso Profundo: Reglas y Jerarquía", level: "Básico", visual: "hand-hierarchy-top", tip: "Ordena tus manos de memoria antes de apostar." },
+      { unit: 10, title: "Calles, Acciones, Ciegas y Kicker", level: "Básico", visual: "streets-flow", tip: "El Kicker define botes cuando hay pareja compartida." },
+      { unit: 11, title: "Posiciones en Mesa 6-Max (IP vs OOP)", level: "Básico", visual: "table-6max", tip: "Actuar último postflop es ventaja pura." },
+      { unit: 12, title: "Notación y Tipos de Manos Iniciales", level: "Básico", visual: "hand-hierarchy-low", tip: "Suited, offsuit, parejas y conectores no valen igual." },
+      { unit: 13, title: "Outs Limpios, Sucios y Regla 4/2", level: "Fundamentos", visual: "pot-odds-bar", tip: "Descuenta outs que mejoran al rival." },
+      { unit: 14, title: "Pot Odds, Implied Odds y Valor Esperado (+EV)", level: "Fundamentos", visual: "pot-odds-bar", tip: "Compara siempre tu equidad contra el precio del call." },
+      { unit: 15, title: "Probabilidad Aplicada y Actualización Bayesiana", level: "Fundamentos", visual: "pot-odds-bar", tip: "Actualiza tu estimación cuando entra evidencia nueva." },
+      { unit: 16, title: "Aperturas Preflop (RFI) por Posición", level: "Intermedio", visual: "table-6max", tip: "Abre estrecho en UTG y amplio en BTN." },
+      { unit: 17, title: "Defensa de Ciegas (SB y BB)", level: "Intermedio", visual: "table-6max", tip: "En BB ya pusiste 1bb, pero cuida tu posición postflop." },
+      { unit: 18, title: "3-Bet Polarizado, Lineal y Blockers", level: "Intermedio", visual: "kicker-demo", tip: "Usa blockers como A5s o KQo para ganar fold equity." },
+      { unit: 19, title: "4-Bets, Squeezes y Botes Multiway", level: "Intermedio", visual: "actions-flow", tip: "En botes multiway baja la fuerza relativa de una pareja." },
+      { unit: 20, title: "Texturas de Board y Ventaja de Rango", level: "Avanzado", visual: "streets-flow", tip: "Boards secos vs coordinados cambian todo el plan." },
+      { unit: 21, title: "C-Bet (Continuación) y Check-Back", level: "Avanzado", visual: "actions-flow", tip: "Adapta el tamaño (33% vs polarizado) a la textura." },
+      { unit: 22, title: "Defensa Postflop: MDF, Check-Raise y Float", level: "Avanzado", visual: "pot-odds-bar", tip: "No foldees de más ante apuestas pequeñas." },
+      { unit: 23, title: "El Turn: Scare Cards, 2.º Barril y Overbets", level: "Avanzado", visual: "streets-flow", tip: "El Turn filtra rangos y sube la presión del bote." },
+      { unit: 24, title: "El River: Thin Value, Bluffs y Bluff-Catch", level: "Experto", visual: "kicker-demo", tip: "Apuesta valor fino y elige bluffs con buenos blockers." },
+      { unit: 25, title: "Estrategia GTO, Frecuencias y Combinatoria", level: "Experto", visual: "hand-hierarchy-low", tip: "Cuenta combos (16/12/6/4) y equilibra valor vs farol." },
+      { unit: 26, title: "Explotación: Calling Stations, Nits y LAGs", level: "Maestro", visual: "actions-flow", tip: "Ajusta tu estrategia a los errores reales de cada rival." },
+      { unit: 27, title: "Lectura de HUD, SPR e ICM", level: "Maestro", visual: "table-6max", tip: "El Stack-to-Pot Ratio dicta qué tan comprometido estás." },
+      { unit: 28, title: "Varianza, Bankroll y Gestión de Tilt", level: "Maestro", visual: "pot-odds-bar", tip: "Protege tu banca y juzga decisiones por +EV, no por suerte." },
+      // 10 UNIDADES AVANZADAS PRO (29 - 38)
+      { unit: 29, title: "Equilibrio de Nash y Rangos Indefendibles", level: "GTO Pro", visual: "pot-odds-bar", tip: "Un rango es explotable si su frecuencia de defensa o farol se desvía del equilibrio." },
+      { unit: 30, title: "Frecuencias Mixtas y Lectura de Solvers", level: "GTO Pro", visual: "actions-flow", tip: "Las frecuencias mixtas resuelven manos fronterizas con equidad cercana al umbral." },
+      { unit: 31, title: "Combinatoria Avanzada y Conteo en Vivo", level: "GTO Pro", visual: "hand-hierarchy-low", tip: "Resta cartas visibles en mano y board para calcular combos reales del rival." },
+      { unit: 32, title: "Blockers y Unblockers en el River", level: "GTO Pro", visual: "kicker-demo", tip: "Bloquea valor para farolear y desbloquea faroles fallidos para hacer bluff-catch." },
+      { unit: 33, title: "Botes de 3-Bet y 4-Bet Postflop (SPR Bajo)", level: "High Stakes", visual: "table-6max", tip: "Con SPR bajo las top pairs y overpairs se juegan por stacks completos con mayor frecuencia." },
+      { unit: 34, title: "Overbets Geométricas y Polarización Extrema", level: "High Stakes", visual: "pot-odds-bar", tip: "Apostar por encima del bote exige un rango polarizado con nuts claros y mejores bluffs." },
+      { unit: 35, title: "Explotación Dinámica y Ajustes Nodlock", level: "High Stakes", visual: "actions-flow", tip: "Cuando el pool sobre-foldea o paga de más, desvía el solver hacia la explotación máxima." },
+      { unit: 36, title: "ICM Profundo, Burbujas y Mesa Final MTT", level: "Torneos Pro", visual: "table-6max", tip: "En burbuja o escalones de premios, el valor marginal de una ficha cae por debajo de su valor nominal." },
+      { unit: 37, title: "Modelado Probabilístico, Monte Carlo y Kelly", level: "Cuantitativo", visual: "pot-odds-bar", tip: "Simula trayectorias de varianza y usa Kelly fraccional para maximizar crecimiento sin ruina." },
+      { unit: 38, title: "Síntesis Profesional y Examen de Maestría", level: "Gran Maestro", visual: "streets-flow", tip: "Integra rangos, texturas, matemáticas y lectura de rivales en cada calle." }
+    ];
+
+    const TOTAL_UNITS = UNITS_META.length;
+    const TOTAL_LESSONS = TOTAL_UNITS * 5;
+
+    const CURRICULUM = UNITS_META.map(m => {
+      const u = m.unit;
+      const lessons = [1, 2, 3, 4, 5].map(step => {
+        const id = `${u}.${step}`;
+        const titlesByStep = u <= 8
+          ? [
+              `Concepto desde cero: ${m.title}`,
+              `Ejemplos guiados paso a paso`,
+              `Reconocimiento rápido en mesa`,
+              `Errores clásicos de principiante`,
+              `Prueba práctica de ${m.title}`
+            ]
+          : [
+              `Fundamento técnico de ${m.title}`,
+              `Mecánica en spots reales (IP y OOP)`,
+              `Errores frecuentes y fugas de EV`,
+              `Ajustes según textura, stack y rival`,
+              `Aplicación práctica y cierre (${m.title})`
+            ];
+
+        const slide1Body = m.customBody1
+          ? m.customBody1
+          : `En esta lección de <strong>${m.title}</strong> analizamos cómo resolver escenarios complejos en mesas competitivas. ${m.tip} Contrasta siempre la matemática del bote con las frecuencias del rango rival.`;
+
+        const slide2Body = m.customBody2
+          ? m.customBody2
+          : `Antes de ejecutar tu acción, verifica si tu mano tiene <strong>valor directo</strong>, <strong>equidad de proyecto</strong> o <strong>fold equity</strong> suficiente para que la jugada sea +EV.`;
+
+        return {
+          id,
+          name: titlesByStep[step - 1],
+          slides: [
+            { title: `${id} · ${titlesByStep[step - 1]}`, body: slide1Body, visual: m.visual },
+            { title: `${id} · Regla práctica en la mesa`, body: slide2Body, visual: m.visual }
+          ]
+        };
+      });
+      return { unit: u, title: m.title, level: m.level, visual: m.visual, lessons };
+    });
+
+    const GLOSSARY_ITEMS = [
+      { tag: "CERO ABSOLUTO", term: "Big Blind (bb)", def: "La apuesta obligatoria grande antes de repartir cartas. Se usa como unidad universal para medir botes y fichas sin importar el dinero real.", ex: "Si la ciega grande es $5, entonces 1bb = $5 y un bote de 10bb = $50." },
+      { tag: "PROBABILIDAD Y ODDS", term: "Equidad vs. Pot Odds", def: "La Equidad es tu % de ganar el bote si se reparten todas las cartas. Los Pot Odds son el % mínimo que necesitas ganar para que pagar sea rentable.", ex: "Pagas $10 en un bote de $30 -> Pot Odds = 25%. Si tienes 35% de equidad, es +EV." },
+      { tag: "DECISIÓN", term: "Valor Esperado (+EV)", def: "El promedio que ganas o pierdes en una jugada si se repitiera infinitas veces. Un spot +EV gana dinero a largo plazo aunque pierdas esa mano hoy.", ex: "EV = (0.60 × $100) - (0.40 × $50) = +$40 de expectativa." },
+      { tag: "INFERENCIA", term: "Actualización Bayesiana", def: "Consiste en partir de una probabilidad base (Prior) y ajustarla al alza o a la baja cuando llega información o acción nueva.", ex: "Un rival Nit (VPIP 13%) sube en el River: la probabilidad de que tenga mano fuerte sube mucho." },
+      { tag: "TEORÍA DE JUEGOS", term: "Rango Polarizado vs. Lineal", def: "Polarizado mezcla manos muy fuertes (valor) con faroles sin valor de showdown. Lineal agrupa las mejores manos continuas de tu rango.", ex: "En el River con apuesta grande suele usarse rango polarizado; en aperturas de BTN, rango más lineal." },
+      { tag: "COMBINATORIA", term: "Blockers y Unblockers", def: "Cartas que reducen combos de valor del rival (Blockers) o evitan bloquear sus faroles fallidos (Unblockers).", ex: "Tener A♠ en un board con 3 picas bloquea el As de color máximo del rival." },
+      { tag: "HIGH STAKES / MTT", term: "SPR e ICM", def: "SPR (Stack-to-Pot Ratio) mide qué tan comprometidos están los stacks respecto al bote. ICM traduce fichas de torneo a dinero real.", ex: "Con SPR <= 3 es difícil foldear top pair; en burbuja de torneo, ICM penaliza arriesgar todo el stack." }
+    ];
+
+    function renderCoachMascotSvg(unitNum) {
+      const shirtColor = unitNum <= 8 ? "#10b981" : (unitNum >= 29 ? "#f59e0b" : (unitNum % 2 === 0 ? "#3b82f6" : "#ec4899"));
+      return `
+        <svg viewBox="0 0 150 150" width="125" height="125" style="animation: floatBob 2.6s ease-in-out infinite;">
+          <ellipse cx="75" cy="134" rx="34" ry="8" fill="rgba(255,255,255,0.08)"/>
+          <rect x="48" y="82" width="54" height="36" rx="14" fill="${shirtColor}"/>
+          <circle cx="75" cy="58" r="22" fill="#e09f7d"/>
+          <path d="M53 54 Q60 32 82 36 Q98 40 97 56 Q86 46 65 48 Z" fill="#1e293b"/>
+          <path d="M62 66 Q75 61 88 66 Q83 72 75 68 Q67 72 62 66 Z" fill="#1e293b"/>
+          <circle cx="67" cy="56" r="3" fill="#090b0f"/>
+          <circle cx="83" cy="56" r="3" fill="#090b0f"/>
+          <rect x="96" y="34" width="34" height="42" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" transform="rotate(10 113 55)"/>
+          <path d="M104 48 L118 62 M118 48 L104 62" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>
+        </svg>`;
+    }
+
+    function renderVisual(type) {
+      if (type === "hand-hierarchy-top") {
+        return `<div class="rank-grid">
+          <div class="rank-item"><span class="rank-name">1. ESCALERA REAL</span><div class="mini-cards"><div class="mini-card">A♠</div><div class="mini-card">K♠</div><div class="mini-card">Q♠</div><div class="mini-card">J♠</div><div class="mini-card">T♠</div></div></div>
+          <div class="rank-item"><span class="rank-name">2. PÓKER</span><div class="mini-cards"><div class="mini-card">A♠</div><div class="mini-card red">A♥</div><div class="mini-card red">A♦</div><div class="mini-card">A♣</div><div class="mini-card">K♠</div></div></div>
+          <div class="rank-item"><span class="rank-name">3. FULL HOUSE</span><div class="mini-cards"><div class="mini-card">K♠</div><div class="mini-card red">K♥</div><div class="mini-card">K♣</div><div class="mini-card red">9♦</div><div class="mini-card">9♠</div></div></div>
+          <div class="rank-item"><span class="rank-name">4. COLOR</span><div class="mini-cards"><div class="mini-card red">A♥</div><div class="mini-card red">J♥</div><div class="mini-card red">8♥</div><div class="mini-card red">5♥</div><div class="mini-card red">2♥</div></div></div>
+        </div>`;
+      }
+      if (type === "hand-hierarchy-low") {
+        return `<div class="rank-grid">
+          <div class="rank-item"><span class="rank-name">5. ESCALERA</span><div class="mini-cards"><div class="mini-card">9♠</div><div class="mini-card red">8♥</div><div class="mini-card">7♣</div><div class="mini-card red">6♦</div><div class="mini-card">5♠</div></div></div>
+          <div class="rank-item"><span class="rank-name">6. TRÍO</span><div class="mini-cards"><div class="mini-card">Q♠</div><div class="mini-card red">Q♥</div><div class="mini-card">Q♣</div><div class="mini-card">8♠</div><div class="mini-card red">3♦</div></div></div>
+          <div class="rank-item"><span class="rank-name">7. DOBLE PAREJA</span><div class="mini-cards"><div class="mini-card">J♠</div><div class="mini-card red">J♦</div><div class="mini-card">7♣</div><div class="mini-card red">7♥</div><div class="mini-card">A♠</div></div></div>
+          <div class="rank-item"><span class="rank-name">8. PAREJA</span><div class="mini-cards"><div class="mini-card">T♠</div><div class="mini-card red">T♥</div><div class="mini-card">A♣</div><div class="mini-card red">9♦</div><div class="mini-card">4♠</div></div></div>
+        </div>`;
+      }
+      if (type === "streets-flow") {
+        return `<div class="streets-timeline">
+          <div class="street-node active"><div class="street-label">1. PREFLOP</div><div class="street-sub">2 cartas privadas</div></div>
+          <div class="street-node"><div class="street-label">2. FLOP</div><div class="street-sub">+3 comunitarias</div></div>
+          <div class="street-node"><div class="street-label">3. TURN</div><div class="street-sub">+1 comunitaria</div></div>
+          <div class="street-node"><div class="street-label">4. RIVER</div><div class="street-sub">+1 final (Total 5)</div></div>
+        </div>`;
+      }
+      if (type === "table-6max") {
+        return `<svg viewBox="0 0 420 160" width="100%" style="max-width:420px;">
+          <rect x="65" y="30" width="290" height="100" rx="50" fill="#102027" stroke="#3b82f6" stroke-width="2"/>
+          <text x="210" y="84" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono" font-size="11">MESA 6-MAX (100bb)</text>
+          <circle cx="115" cy="24" r="15" fill="#161b24" stroke="#475569"/><text x="115" y="28" text-anchor="middle" fill="#f1f5f9" font-family="JetBrains Mono" font-size="9">UTG</text>
+          <circle cx="210" cy="18" r="15" fill="#161b24" stroke="#475569"/><text x="210" y="22" text-anchor="middle" fill="#f1f5f9" font-family="JetBrains Mono" font-size="9">MP</text>
+          <circle cx="305" cy="24" r="15" fill="#161b24" stroke="#475569"/><text x="305" y="28" text-anchor="middle" fill="#f1f5f9" font-family="JetBrains Mono" font-size="9">CO</text>
+          <circle cx="305" cy="136" r="17" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="2"/><text x="305" y="140" text-anchor="middle" fill="#10b981" font-family="JetBrains Mono" font-size="9" font-weight="700">BTN</text>
+          <circle cx="210" cy="142" r="15" fill="#161b24" stroke="#f59e0b"/><text x="210" y="146" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono" font-size="9">SB</text>
+          <circle cx="115" cy="136" r="15" fill="#161b24" stroke="#ef4444"/><text x="115" y="140" text-anchor="middle" fill="#ef4444" font-family="JetBrains Mono" font-size="9">BB</text>
+        </svg>`;
+      }
+      if (type === "kicker-demo") {
+        return `<div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;justify-content:center;">
+          <div style="text-align:center;"><div class="card-label" style="margin-bottom:6px;color:#10b981;">GANADOR (Kicker K)</div><div class="mini-cards" style="justify-content:center;"><div class="mini-card">A♠</div><div class="mini-card">K♣</div></div></div>
+          <div style="font-family:var(--font-mono);color:var(--text-muted);font-size:0.8rem;">VS</div>
+          <div style="text-align:center;"><div class="card-label" style="margin-bottom:6px;color:#ef4444;">DOMINADO (Kicker 7)</div><div class="mini-cards" style="justify-content:center;"><div class="mini-card red">A♥</div><div class="mini-card red">7♦</div></div></div>
+        </div>`;
+      }
+      if (type === "pot-odds-bar") {
+        return `<div style="width:100%;max-width:440px;">
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.75rem;margin-bottom:8px;">
+            <span style="color:var(--amber);">BOTE + APUESTA RIVAL (75%)</span>
+            <span style="color:var(--accent);">TU CALL (25%)</span>
+          </div>
+          <div style="height:14px;background:#1e293b;border-radius:6px;overflow:hidden;display:flex;">
+            <div style="width:75%;background:var(--amber);"></div><div style="width:25%;background:var(--accent);"></div>
+          </div>
+        </div>`;
+      }
+      return `<div class="streets-timeline">
+        <div class="street-node"><div class="street-label" style="color:var(--red);">FOLD</div><div class="street-sub">Retirarse</div></div>
+        <div class="street-node"><div class="street-label" style="color:var(--amber);">CHECK / CALL</div><div class="street-sub">Pasar / Igualar</div></div>
+        <div class="street-node active"><div class="street-label" style="color:var(--green);">BET / RAISE</div><div class="street-sub">Tomar iniciativa</div></div>
+      </div>`;
+    }
+
+    const STORAGE_KEY = "calibrate_poker_dojo_38u_v1";
+    const API_KEY_STORAGE = "calibrate_gemini_key";
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || { xp: 0, completed: [], unlockedAll: false, mistakes: [] };
+    let currentSession = { lesson: null, unit: null, slides: [], slideIndex: 0, spotIndex: 0, totalSpots: 6, lives: 3, correctCount: 0, currentSpot: null };
+
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); updateTopbar(); }
+    function updateTopbar() {
+      const apiKey = (localStorage.getItem(API_KEY_STORAGE) || "").trim();
+      document.getElementById("ui-xp").textContent = state.xp;
+      document.getElementById("ui-progress").textContent = `${state.completed.length}/${TOTAL_LESSONS}`;
+      document.getElementById("ui-engine").textContent = apiKey.startsWith("AIza") ? "GEMINI AI" : "LOCAL";
+      document.getElementById("err-badge").textContent = state.mistakes.length;
+    }
+
+    function switchSubtab(tab) {
+      document.getElementById("view-arena").classList.add("hidden");
+      ["path", "prob", "review", "glossary"].forEach(t => {
+        document.getElementById(`view-${t === "path" ? "map" : t}`).classList.toggle("hidden", t !== tab);
+        document.getElementById(`sub-${t}`).classList.toggle("active", t === tab);
+      });
+      if (tab === "review") renderMistakes();
+      if (tab === "glossary") renderGlossary();
+    }
+
+    function calcEV() {
+      const p = Math.min(99, Math.max(1, parseFloat(document.getElementById("ev-prob").value) || 50)) / 100;
+      const odd = Math.max(1.01, parseFloat(document.getElementById("ev-odd").value) || 2.0);
+      const stake = Math.max(1, parseFloat(document.getElementById("ev-stake").value) || 50);
+      const pot = Math.max(0, parseFloat(document.getElementById("ev-pot").value) || 0);
+      const ev = +(p * (stake * (odd - 1)) - (1 - p) * stake).toFixed(2);
+      const impliedProb = Math.round((1 / odd) * 100);
+      const potOdds = pot > 0 ? Math.round((stake / (pot + stake * 2)) * 100) : impliedProb;
+
+      document.getElementById("ev-output").innerHTML = `
+        <div><strong>EV Estimado:</strong> <span style="color:${ev >= 0 ? "var(--green)" : "var(--red)"};font-weight:700;">${ev >= 0 ? "+" : ""}$${ev.toFixed(2)}</span> (${ev >= 0 ? "RENTABLE +EV" : "NEGATIVO -EV"})</div>
+        <div><strong>Probabilidad Implícita (Cuota):</strong> ${impliedProb}% · <strong>Tu Estimación:</strong> ${Math.round(p * 100)}%</div>
+        <div><strong>Pot Odds (Call):</strong> ${potOdds}% mínimo de equidad requerida</div>
+      `;
+    }
+
+    function calcBayes() {
+      const prior = Math.min(99, Math.max(1, parseFloat(document.getElementById("bayes-prior").value) || 50)) / 100;
+      const lrRaw = Math.max(0.1, parseFloat(document.getElementById("bayes-lr").value) || 1.5);
+      const lr = document.getElementById("bayes-dir").value === "up" ? lrRaw : (1 / lrRaw);
+      const postOdds = (prior / (1 - prior)) * lr;
+      const postProb = Math.round((postOdds / (1 + postOdds)) * 100);
+
+      document.getElementById("bayes-output").innerHTML = `
+        <div><strong>Probabilidad Inicial (Prior):</strong> ${Math.round(prior * 100)}%</div>
+        <div><strong>Probabilidad Actualizada (Posterior):</strong> <span style="color:var(--accent);font-weight:700;">${postProb}%</span></div>
+        <div style="color:var(--text-secondary);font-size:0.74rem;">Factor de verosimilitud aplicado: ${lr.toFixed(2)}x</div>
+      `;
+    }
+
+    function recordMistake(spot) {
+      if (!state.mistakes.some(m => m.question === spot.question)) {
+        state.mistakes.unshift({ question: spot.question, explanation: spot.explanation, heroCards: spot.heroCards, position: spot.position });
+        state.mistakes = state.mistakes.slice(0, 30);
+        saveState();
+      }
+    }
+
+    function renderMistakes() {
+      const box = document.getElementById("mistakes-list");
+      if (state.mistakes.length === 0) {
+        box.innerHTML = `<div class="lab-card"><p class="desc">No tienes errores pendientes por repasar.</p></div>`;
+        return;
+      }
+      box.innerHTML = state.mistakes.map((m, idx) => `
+        <div class="lab-card">
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.72rem;color:var(--amber);">
+            <span>${m.position || "SPOT"}</span><span>MANO: ${(m.heroCards || []).join(" ")}</span>
+          </div>
+          <div style="font-weight:600;font-size:0.94rem;">${m.question}</div>
+          <div class="result-box">${m.explanation}</div>
+          <button class="btn-ghost" onclick="resolveMistake(${idx})">MARCAR COMO DOMINADO</button>
+        </div>
+      `).join("");
+    }
+
+    function resolveMistake(idx) { state.mistakes.splice(idx, 1); state.xp += 10; saveState(); renderMistakes(); }
+    function clearMistakes() { state.mistakes = []; saveState(); renderMistakes(); }
+
+    function renderGlossary() {
+      document.getElementById("glossary-grid").innerHTML = GLOSSARY_ITEMS.map(g => `
+        <div class="gloss-card">
+          <span class="gloss-tag">${g.tag}</span>
+          <div class="gloss-title">${g.term}</div>
+          <div class="gloss-body">${g.def}</div>
+          <div class="gloss-ex">${g.ex}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderMap() {
+      const container = document.getElementById("units-container");
+      container.innerHTML = "";
+      const allIds = CURRICULUM.flatMap(u => u.lessons.map(l => l.id));
+      let startAssigned = false;
+
+      CURRICULUM.forEach(u => {
+        const sec = document.createElement("div");
+        sec.className = "unit-section";
+        let nodesHtml = "";
+
+        u.lessons.forEach((l, i) => {
+          const globalIdx = allIds.indexOf(l.id);
+          const isDone = state.completed.includes(l.id);
+          const isUnlocked = state.unlockedAll || globalIdx === 0 || state.completed.includes(allIds[globalIdx - 1]);
+
+          let btnClass = "locked", iconContent = `<i data-lucide="lock" style="width:18px;height:18px;"></i>`, showStart = false;
+          if (isDone) { btnClass = "done"; iconContent = `<i data-lucide="check" style="width:22px;height:22px;"></i>`; }
+          else if (isUnlocked) { btnClass = "current"; iconContent = l.id; if (!startAssigned) { showStart = true; startAssigned = true; } }
+
+          nodesHtml += `
+            <div class="node-wrapper pos-${i % 5}">
+              ${showStart ? `<div class="start-bubble">START</div>` : ""}
+              <button class="duo-node-btn ${btnClass}" ${isUnlocked ? `onclick="openLesson('${l.id}')"` : "disabled"}>${iconContent}</button>
+              <div class="node-label">${l.name}</div>
+              <div class="node-sub">LECCIÓN ${l.id}</div>
+            </div>`;
+        });
+
+        const tierClass = u.unit <= 8 ? "zero-tier" : (u.unit >= 29 ? "pro-tier" : "");
+
+        sec.innerHTML = `
+          <div class="unit-header-bar ${tierClass}">
+            <div>
+              <div class="unit-kicker">UNIDAD ${u.unit} DE ${TOTAL_UNITS}</div>
+              <div class="unit-name">${u.title}</div>
+            </div>
+            <span class="unit-lvl">${u.level}</span>
+          </div>
+
+          <div class="path-stage">
+            <div class="path-column">
+              ${nodesHtml}
+              <div class="chest-node"><i data-lucide="package" style="width:16px;height:16px;"></i><span>COFRE DE UNIDAD ${u.unit}</span></div>
+            </div>
+            <div class="mascot-card">
+              ${renderCoachMascotSvg(u.unit)}
+              <div class="mascot-caption"><strong>Coach del Dojo:</strong><br>${UNITS_META[u.unit - 1].tip}</div>
+            </div>
+          </div>`;
+        container.appendChild(sec);
+      });
+
+      lucide.createIcons();
+    }
+
+    function unlockAllDev() { state.unlockedAll = !state.unlockedAll; saveState(); renderMap(); }
+
+    function openLesson(lessonId) {
+      let foundUnit, foundLesson;
+      for (const u of CURRICULUM) { const l = u.lessons.find(item => item.id === lessonId); if (l) { foundUnit = u; foundLesson = l; break; } }
+      if (!foundLesson) return;
+
+      currentSession = { lesson: foundLesson, unit: foundUnit, slides: foundLesson.slides, slideIndex: 0, spotIndex: 0, totalSpots: 6, lives: 3, correctCount: 0, currentSpot: null };
+      ["view-map", "view-prob", "view-review", "view-glossary"].forEach(id => document.getElementById(id).classList.add("hidden"));
+      document.getElementById("view-arena").classList.remove("hidden");
+      document.getElementById("step-theory").classList.remove("hidden");
+      document.getElementById("step-spot").classList.add("hidden");
+      document.getElementById("step-summary").classList.add("hidden");
+      renderSlide();
+    }
+
+    function renderSlide() {
+      const s = currentSession.slides[currentSession.slideIndex], total = currentSession.slides.length, isLast = currentSession.slideIndex === total - 1;
+      document.getElementById("theory-unit").textContent = `UNIDAD ${currentSession.unit.unit} · ${currentSession.unit.title.toUpperCase()}`;
+      document.getElementById("theory-counter").textContent = `CLASE ${currentSession.slideIndex + 1} / ${total}`;
+      document.getElementById("theory-title").textContent = s.title;
+      document.getElementById("theory-body").innerHTML = s.body;
+      document.getElementById("theory-visual").innerHTML = renderVisual(s.visual);
+      document.getElementById("btn-prev-slide").style.visibility = currentSession.slideIndex === 0 ? "hidden" : "visible";
+      document.getElementById("btn-next-slide").textContent = isLast ? "IR A LOS EJERCICIOS" : "SIGUIENTE";
+      document.getElementById("arena-progress").style.width = `${((currentSession.slideIndex + 1) / total) * 25}%`;
+      document.getElementById("arena-lives").textContent = "FASE: CLASE";
+    }
+
+    function prevSlide() { if (currentSession.slideIndex > 0) { currentSession.slideIndex--; renderSlide(); } }
+    function nextSlide() { if (currentSession.slideIndex < currentSession.slides.length - 1) { currentSession.slideIndex++; renderSlide(); } else startPractice(); }
+
+    async function startPractice() {
+      document.getElementById("step-theory").classList.add("hidden");
+      document.getElementById("step-spot").classList.remove("hidden");
+      updateArenaHeader();
+      await loadNextSpot();
+    }
+
+    function exitArena() {
+      document.getElementById("view-arena").classList.add("hidden");
+      switchSubtab("path");
+    }
+
+    function updateArenaHeader() {
+      document.getElementById("arena-progress").style.width = `${25 + ((currentSession.spotIndex / currentSession.totalSpots) * 75)}%`;
+      document.getElementById("arena-lives").textContent = `VIDAS: ${currentSession.lives}/3`;
+    }
+
+    async function loadNextSpot() {
+      document.getElementById("feedback-box").classList.add("hidden");
+      document.getElementById("options-container").classList.add("hidden");
+      document.getElementById("slider-container").classList.add("hidden");
+      document.getElementById("spot-question").textContent = "Preparando escenario...";
+
+      const apiKey = (localStorage.getItem(API_KEY_STORAGE) || "").trim();
+      let spot;
+      if (apiKey.startsWith("AIza")) {
+        try { spot = await generateSpotWithGemini(apiKey, currentSession.unit, currentSession.lesson); }
+        catch { spot = generateLocalSpot(currentSession.unit.unit); }
+      } else {
+        spot = generateLocalSpot(currentSession.unit.unit);
+      }
+      currentSession.currentSpot = spot;
+      renderSpot(spot);
+    }
+
+    async function generateSpotWithGemini(apiKey, unit, lesson) {
+      const levelNote = unit.unit <= 4
+        ? "NIVEL CERO ABSOLUTO: NO pidas cálculos de Pot Odds ni porcentajes. Solo preguntas de opción múltiple (type:'choice') sobre el tema exacto de esta unidad."
+        : `Nivel: ${unit.level}.`;
+
+      const prompt = `Genera UN ejercicio de Poker Texas Hold'em para "${lesson.id} ${lesson.name}" (Unidad ${unit.unit}: ${unit.title}). ${levelNote}
+Devuelve SOLO JSON válido (sin markdown):
+{"type":"choice" o "slider","position":"MESA","pot":"6bb","villain":"Escenario","heroCards":["As","5s"],"boardCards":["Ks","9d","2s"],"question":"Pregunta en español","options":["Opción A","Opción B","Opción C"],"correctIndex":0,"correctPercent":25,"tolerance":4,"explanation":"Explicación breve y clara en español."}`;
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.7 } })
+      });
+      const data = await res.json();
+      return JSON.parse(data.candidates[0].content.parts[0].text.replace(/```json|```/g, "").trim());
+    }
+
+    function generateLocalSpot(unitNum) {
+      const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+      // UNIDAD 1: CERO ABSOLUTO (Sin cálculos, sin Pot Odds)
+      if (unitNum === 1) {
+        return rand([
+          { type: "choice", position: "MESA BÁSICA", pot: "BOTE: $10", villain: "Inicio de mano", heroCards: ["As", "Kd"], boardCards: [], question: "¿Cuántas cartas privadas recibes al inicio de cada mano en Texas Hold'em?", options: ["2 cartas privadas", "4 cartas privadas", "5 cartas privadas"], correctIndex: 0, explanation: "Siempre recibes 2 cartas privadas y compartes hasta 5 cartas comunitarias en el centro." },
+          { type: "choice", position: "MESA ($5/$10)", pot: "1bb = $10", villain: "Ciega Grande", heroCards: ["Qh", "Jh"], boardCards: ["Th", "4c", "2d"], question: "Si la Ciega Grande (1bb) cuesta $10, ¿cuánto dinero real es una apuesta de 3bb?", options: ["$30", "$13", "$3"], correctIndex: 0, explanation: "3bb significa 3 veces la Ciega Grande: 3 × $10 = $30." },
+          { type: "choice", position: "FLOP", pot: "BOTE: 4bb", villain: "Rival apuesta 2bb", heroCards: ["9s", "9d"], boardCards: ["Kc", "7h", "2s"], question: "Un rival ya apostó antes que tú en el Flop. ¿Qué acción NO está permitida?", options: ["Check (Pasar gratis)", "Call (Igualar)", "Fold (Retirarse)"], correctIndex: 0, explanation: "Solo puedes hacer Check si nadie ha apostado antes que tú en esa ronda." },
+          { type: "choice", position: "CALLES", pot: "BOTE: 2bb", villain: "Reparto", heroCards: ["Ac", "Ts"], boardCards: ["Jc", "8d", "3s"], question: "¿Cuántas cartas comunitarias se revelan juntas en el Flop?", options: ["3 cartas", "1 carta", "5 cartas"], correctIndex: 0, explanation: "El Flop muestra 3 cartas juntas; luego el Turn añade 1 y el River añade 1." }
+        ]);
+      }
+
+      // UNIDAD 2: RANKING DE MANOS, KICKER Y NOTACIÓN
+      if (unitNum === 2) {
+        return rand([
+          { type: "choice", position: "SHOWDOWN", pot: "BOTE: 8bb", villain: "Lectura de mano", heroCards: ["Ah", "9h"], boardCards: ["Kh", "7h", "2h", "Tc", "4d"], question: "Con tus cartas y las de la mesa, ¿qué jugada tienes formada?", options: ["Color (Flush) al As", "Escalera", "Par de Ases"], correctIndex: 0, explanation: "Tienes A♥ 9♥ en mano y K♥ 7♥ 2♥ en la mesa: 5 corazones forman Color." },
+          { type: "choice", position: "SHOWDOWN", pot: "BOTE: 12bb", villain: "Rival muestra K♠ 9♦", heroCards: ["Kh", "Qc"], boardCards: ["Kd", "8c", "4s", "2h", "5d"], question: "Ambos tienen Par de Reyes. ¿Quién gana este bote?", options: ["Tú ganas (tu Kicker Q vence al 9)", "Es empate", "Gana el rival"], correctIndex: 0, explanation: "Al empatar en Par de Reyes, desempata la siguiente carta más alta (Kicker): tu Q gana al 9." },
+          { type: "choice", position: "JERARQUÍA", pot: "BOTE: 10bb", villain: "Comparación", heroCards: ["Js", "Ts"], boardCards: ["9s", "8s", "2c", "3d", "4h"], question: "¿Qué jugada tiene mayor valor en Texas Hold'em?", options: ["Color (5 del mismo palo)", "Escalera (5 seguidas)", "Trío (3 iguales)"], correctIndex: 0, explanation: "El orden ascendente es Trío < Escalera < Color < Full House." },
+          { type: "choice", position: "NOTACIÓN", pot: "PREFLOP", villain: "Lectura rápida", heroCards: ["Ad", "Jd"], boardCards: [], question: "¿Qué significa la notación 'AJs'?", options: ["As y Jota del mismo palo (Suited)", "As y Jota de distinto palo", "As y Jota de picas únicamente"], correctIndex: 0, explanation: "La 's' indica Suited (ambas cartas del mismo palo)." }
+        ]);
+      }
+
+      // UNIDAD 3: POSICIÓN (UTG a BTN)
+      if (unitNum === 3) {
+        return rand([
+          { type: "choice", position: "MESA 6-MAX", pot: "BOTE: 1.5bb", villain: "Posiciones", heroCards: ["As", "Qs"], boardCards: [], question: "¿Cuál es la mejor posición de toda la mesa después del Flop?", options: ["BTN (El Botón)", "UTG (Primero en hablar)", "SB (Ciega Pequeña)"], correctIndex: 0, explanation: "El Botón actúa de último en Flop, Turn y River, viendo qué hacen todos antes de decidir." },
+          { type: "choice", position: "UTG (Primero)", pot: "BOTE: 1.5bb", villain: "5 rivales detrás", heroCards: ["Kd", "7c"], boardCards: [], question: "Estás en UTG (primero en hablar) con K7o. ¿Cuál es la decisión correcta?", options: ["Fold (Retirarse)", "Subir fuerte", "All-in"], correctIndex: 0, explanation: "En UTG quedan 5 rivales por hablar; debes ser selectivo y tirar manos débiles como K7o." },
+          { type: "choice", position: "BTN vs BB", pot: "BOTE: 5bb", villain: "Flop", heroCards: ["Jh", "Th"], boardCards: ["9c", "4d", "2s"], question: "Tú estás en el Botón (BTN) y el rival en la Ciega Grande (BB). ¿Quién juega En Posición (IP)?", options: ["Tú (en el Botón)", "El rival (en la Ciega Grande)", "Nadie"], correctIndex: 0, explanation: "Estar En Posición (IP) significa hablar después del rival." }
+        ]);
+      }
+
+      // UNIDAD 4: OUTS Y REGLA DEL 4 Y DEL 2
+      if (unitNum === 4) {
+        return rand([
+          { type: "choice", position: "FLOP", pot: "BOTE: 8bb", villain: "Conteo de Outs", heroCards: ["Ah", "9h"], boardCards: ["Kh", "7h", "2c"], question: "Tienes 4 corazones y necesitas 1 más para hacer Color. ¿Cuántos Outs tienes?", options: ["9 Outs", "4 Outs", "13 Outs"], correctIndex: 0, explanation: "Hay 13 corazones en la baraja menos los 4 visibles = 9 Outs." },
+          { type: "choice", position: "TURN", pot: "BOTE: 10bb", villain: "Regla del 2", heroCards: ["Ah", "9h"], boardCards: ["Kh", "7h", "2c", "Td"], question: "En el Turn (queda 1 carta) tienes 9 Outs de color. Usando la Regla del 2, ¿qué % aproximado tienes?", options: ["18%", "36%", "9%"], correctIndex: 0, explanation: "En el Turn multiplicas Outs × 2: 9 × 2 = 18%." },
+          { type: "choice", position: "FLOP", pot: "BOTE: 6bb", villain: "Regla del 4", heroCards: ["9s", "8d"], boardCards: ["7c", "6h", "2s"], question: "En el Flop (quedan 2 cartas) tienes 8 Outs de escalera abierta. Usando la Regla del 4, ¿qué % aproximado tienes?", options: ["32%", "16%", "8%"], correctIndex: 0, explanation: "En el Flop multiplicas Outs × 4: 8 × 4 = 32%." }
+        ]);
+      }
+
+      // UNIDAD 5: POT ODDS DESDE CERO (Aquí entra por primera vez el slider)
+      if (unitNum === 5) {
+        const pot = rand([10, 12, 20]), bet = +(pot * 0.5).toFixed(1), odds = Math.round((bet / (pot + bet * 2)) * 100);
+        return rand([
+          { type: "slider", position: "CO (100bb)", pot: `${pot}bb`, villain: `Apuesta ${bet}bb (50% Pot)`, heroCards: ["Ah", "9h"], boardCards: ["Kh", "7h", "2c", "Td"], question: `El rival apuesta ${bet}bb en un bote de ${pot}bb. ¿Qué % de Pot Odds necesitas para pagar?`, correctPercent: odds, tolerance: 3, explanation: `Pagas ${bet}bb para un bote total de ${pot + bet * 2}bb. ${bet} ÷ ${pot + bet * 2} = ${odds}%.` },
+          { type: "slider", position: "BTN (100bb)", pot: "9bb", villain: "Apuesta 3bb (33% Pot)", heroCards: ["8h", "7h"], boardCards: ["6c", "5d", "Ks", "2c"], question: "El rival apuesta 3bb en un bote de 9bb (33% Pot). ¿Qué % de Pot Odds necesitas?", correctPercent: 20, tolerance: 3, explanation: "Pagas 3bb para un bote total de 15bb (9 + 3 + 3). 3 ÷ 15 = 20%." }
+        ]);
+      }
+
+      // UNIDAD 6: PREFLOP BÁSICO (SIN LIMP)
+      if (unitNum === 6) {
+        return rand([
+          { type: "choice", position: "CO (100bb)", pot: "BOTE: 1.5bb", villain: "Todos hicieron Fold", heroCards: ["As", "Jd"], boardCards: [], question: "Nadie ha entrado al bote y tienes AJo en Cutoff. ¿Qué debes hacer?", options: ["Open Raise a 2.5bb", "Limp (pagar solo 1bb)", "Fold"], correctIndex: 0, explanation: "Evita el Limp: sube a 2.5bb para tomar la iniciativa y construir el bote con ventaja." },
+          { type: "choice", position: "BTN (100bb)", pot: "BOTE: 4bb", villain: "CO sube a 2.5bb", heroCards: ["Qh", "Qs"], boardCards: [], question: "CO abre a 2.5bb y tienes Par de Damas (QQ) en el Botón. ¿Cuál es la mejor jugada?", options: ["3-Bet a ~8bb por valor", "Solo Call para disimular", "Fold"], correctIndex: 0, explanation: "QQ es una mano premium: haz 3-Bet para extraer valor y aislar al rival." }
+        ]);
+      }
+
+      // UNIDAD 7: FLOP BÁSICO Y C-BET
+      if (unitNum === 7) {
+        return rand([
+          { type: "choice", position: "FLOP", pot: "BOTE: 6bb", villain: "Lectura de textura", heroCards: ["Ac", "Kd"], boardCards: ["Ks", "7d", "2c"], question: "¿Cómo clasificarías este Flop (K♠ 7♦ 2♣)?", options: ["Board Seco (pocos proyectos)", "Board Mojado (lleno de proyectos)"], correctIndex: 0, explanation: "Cartas desconectadas y de distinto palo forman un board seco." },
+          { type: "choice", position: "RIVER", pot: "BOTE: 14bb", villain: "Decisión de apuesta", heroCards: ["As", "Kc"], boardCards: ["Kd", "8h", "4s", "2c", "6d"], question: "Si apuestas esperando que te pague un par peor que el tuyo, ¿qué tipo de apuesta es?", options: ["Apuesta por Valor (Value Bet)", "Farol (Bluff)", "Limp"], correctIndex: 0, explanation: "Apostar por valor busca que manos peores paguen tu apuesta." }
+        ]);
+      }
+
+      // UNIDAD 8: +EV, RANGOS E IMPLIED ODDS
+      if (unitNum === 8) {
+        return rand([
+          { type: "choice", position: "MENTALIDAD", pot: "ALL-IN", villain: "Varianza", heroCards: ["As", "Ah"], boardCards: ["Ks", "9d", "4c", "2s", "Kd"], question: "Vas All-in con 80% de probabilidad de ganar y pierdes en el River. ¿Fue una mala jugada?", options: ["No, fue muy +EV y debes repetirla siempre", "Sí, porque perdí las fichas"], correctIndex: 0, explanation: "Juzga siempre la calidad de la decisión (+EV), nunca el resultado aislado." },
+          { type: "choice", position: "RANGOS", pot: "BOTE: 12bb", villain: "Lectura", heroCards: ["Qd", "Jd"], boardCards: ["Ts", "9c", "2d"], question: "¿Qué es un 'Rango' en póker?", options: ["Todas las manos posibles que el rival jugaría así", "Adivinar exactamente las 2 cartas del rival", "Tu cantidad de fichas"], correctIndex: 0, explanation: "Siempre juegas contra el conjunto de manos posibles del rival (su rango)." }
+        ]);
+      }
+
+      // UNIDADES 29-38: NIVEL PRO / HIGH STAKES / GTO
+      if (unitNum >= 29) {
+        return rand([
+          { type: "choice", position: "BTN (100bb)", pot: "22bb", villain: "BB · Enfrenta Overbet 150% en River", heroCards: ["As", "Kd"], boardCards: ["Kh", "9c", "4d", "2s", "7h"], question: "Enfrentas una apuesta polarizada grande en el River con Top Pair Top Kicker sin blocker de color. ¿Qué evalúas primero?", options: ["Frecuencia de bluffs vs manos de valor que te superan", "Hacer min-raise por información", "Ignorar el tamaño de la apuesta"], correctIndex: 0, explanation: "Frente a apuestas grandes polarizadas, la decisión depende de si el rango rival contiene suficientes faroles respecto a sus combos de valor." },
+          { type: "choice", position: "CO (SPR 2.5)", pot: "36bb", villain: "BTN · 3-Bet Preflop", heroCards: ["Qs", "Qd"], boardCards: ["Jh", "8c", "3d"], question: "En un bote de 3-bet con SPR bajo (2.5) y Overpair en flop seco, ¿cuál es el plan principal?", options: ["Comprometer el stack por valor contra rangos más amplios", "Hacer fold ante cualquier apuesta", "Buscar check-fold en el Turn"], correctIndex: 0, explanation: "Con SPR bajo y overpair en board seco, comprometer el stack suele tener alto valor esperado frente a top pairs y proyectos." },
+          { type: "slider", position: "RIVER GTO", pot: "30bb", villain: "Apuesta del tamaño del bote (100% Pot)", heroCards: ["Jh", "Jd"], boardCards: ["Ah", "9c", "5d", "2s", "8c"], question: "Si un rival apuesta 100% del bote en el River bajo equilibrio teórico, ¿qué % de veces necesitas ganar el showdown para que pagar sea Break-Even?", correctPercent: 33, tolerance: 3, explanation: "Pagas 30bb para un bote total de 90bb (30 + 30 + 30): 30 ÷ 90 = 33.3% de equidad mínima." }
+        ]);
+      }
+
+      // UNIDADES 9-15: FUNDAMENTOS Y MATEMÁTICA
+      if (unitNum <= 15) {
+        const pot = rand([10, 14, 20]), bet = +(pot * 0.5).toFixed(1), odds = Math.round((bet / (pot + bet * 2)) * 100);
+        return { type: "slider", position: "CO (100bb)", pot: `${pot}bb`, villain: `Apuesta ${bet}bb (50% Pot)`, heroCards: ["Ah", "9h"], boardCards: ["Kh", "7h", "2c", "Td"], question: `El rival apuesta ${bet}bb en un bote de ${pot}bb. ¿Qué % de Pot Odds necesitas para pagar?`, correctPercent: odds, tolerance: 4, explanation: `Necesitas ${bet} / (${pot} + ${bet} + ${bet}) = ${odds}% de equidad.` };
+      }
+
+      // UNIDADES 16-28: INTERMEDIO A MAESTRO
+      return rand([
+        { type: "choice", position: "BTN (100bb)", pot: "7bb", villain: "BB · Defendió tu apertura", heroCards: ["Ac", "Qh"], boardCards: ["Kd", "7s", "2c"], question: "Flop seco K72r con ventaja de rango. ¿Qué línea de C-Bet conviene?", options: ["C-Bet pequeña (33% Pot)", "Overbet (150% Pot)", "Fold"], correctIndex: 0, explanation: "En boards secos K-high el agresor suele tener ventaja de rango y una apuesta pequeña presiona eficientemente." },
+        { type: "choice", position: "BB (100bb)", pot: "24bb", villain: "Nit (VPIP 13%)", heroCards: ["Ks", "Jd"], boardCards: ["Jh", "9h", "4s", "2h", "7c"], question: "El Nit apuesta 100% del bote en el River cuando se completa el color. ¿Qué haces?", options: ["Fold", "Raise All-in", "Call"], correctIndex: 0, explanation: "Un jugador Nit rara vez farolea grande en boards peligrosos del River; tu pareja media pierde contra su rango de valor." }
+      ]);
+    }
+
+    function formatCardHtml(code) {
+      const rank = code.slice(0, -1).toUpperCase(), suitChar = code.slice(-1).toLowerCase();
+      const suits = { s: "♠", h: "♥", d: "♦", c: "♣" }, isRed = suitChar === "h" || suitChar === "d";
+      return `<div class="playing-card ${isRed ? "red" : ""}">${rank}${suits[suitChar] || ""}</div>`;
+    }
+
+    function renderSpot(spot) {
+      document.getElementById("spot-pos").textContent = `POSICIÓN: ${spot.position}`;
+      document.getElementById("spot-pot").textContent = `BOTE: ${spot.pot}`;
+      document.getElementById("spot-villain").textContent = spot.villain;
+      document.getElementById("spot-question").textContent = spot.question;
+      document.getElementById("hero-cards").innerHTML = spot.heroCards.map(formatCardHtml).join("");
+      let boardHtml = spot.boardCards.map(formatCardHtml).join("");
+      for (let i = spot.boardCards.length; i < 5; i++) boardHtml += `<div class="playing-card empty">-</div>`;
+      document.getElementById("board-cards").innerHTML = boardHtml;
+
+      if (spot.type === "choice") {
+        const optContainer = document.getElementById("options-container");
+        optContainer.classList.remove("hidden"); optContainer.innerHTML = "";
+        spot.options.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn"; btn.textContent = opt;
+          btn.onclick = () => evaluateChoice(idx, btn);
+          optContainer.appendChild(btn);
+        });
+      } else {
+        document.getElementById("slider-container").classList.remove("hidden");
+        const slider = document.getElementById("equity-slider");
+        slider.value = 25; slider.disabled = false;
+        document.getElementById("btn-submit-slider").disabled = false;
+        updateSliderLabel(25);
+      }
+    }
+
+    function updateSliderLabel(val) { document.getElementById("slider-val").textContent = `${val}%`; }
+
+    function evaluateChoice(selectedIndex, btnEl) {
+      const spot = currentSession.currentSpot, buttons = document.querySelectorAll(".option-btn");
+      buttons.forEach(b => b.disabled = true);
+      const isCorrect = selectedIndex === spot.correctIndex;
+      if (isCorrect) btnEl.classList.add("correct");
+      else { btnEl.classList.add("wrong"); if (buttons[spot.correctIndex]) buttons[spot.correctIndex].classList.add("correct"); }
+      showFeedback(isCorrect, spot.explanation, spot);
+    }
+
+    function submitSliderAnswer() {
+      const spot = currentSession.currentSpot, val = parseInt(document.getElementById("equity-slider").value, 10);
+      document.getElementById("equity-slider").disabled = true;
+      document.getElementById("btn-submit-slider").disabled = true;
+      const isCorrect = Math.abs(val - spot.correctPercent) <= (spot.tolerance || 5);
+      showFeedback(isCorrect, `Tu estimación: ${val}% · Exacto: ${spot.correctPercent}%. ${spot.explanation}`, spot);
+    }
+
+    function showFeedback(isCorrect, text, spot) {
+      const box = document.getElementById("feedback-box"), title = document.getElementById("feedback-title");
+      box.classList.remove("hidden", "ok", "err");
+      if (isCorrect) {
+        currentSession.correctCount++; state.xp += 15; box.classList.add("ok"); title.textContent = "DECISIÓN +EV (+15 XP)";
+      } else {
+        currentSession.lives--; recordMistake(spot); box.classList.add("err"); title.textContent = "ERROR -EV (-1 VIDA · GUARDADO EN REPASO)";
+      }
+      document.getElementById("feedback-text").textContent = text;
+      saveState(); updateArenaHeader();
+    }
+
+    function nextSpot() {
+      currentSession.spotIndex++; updateArenaHeader();
+      if (currentSession.lives <= 0 || currentSession.spotIndex >= currentSession.totalSpots) finishSession();
+      else loadNextSpot();
+    }
+
+    function finishSession() {
+      document.getElementById("step-spot").classList.add("hidden");
+      document.getElementById("step-summary").classList.remove("hidden");
+      const passed = currentSession.lives > 0, accuracy = Math.round((currentSession.correctCount / currentSession.totalSpots) * 100);
+      if (passed && !state.completed.includes(currentSession.lesson.id)) { state.completed.push(currentSession.lesson.id); state.xp += 50; saveState(); }
+      document.getElementById("summary-title").textContent = passed ? `Lección ${currentSession.lesson.id} Superada` : "Sesión Interrumpida";
+      document.getElementById("summary-stats").innerHTML = `<strong>Precisión:</strong> ${accuracy}% (${currentSession.correctCount}/${currentSession.totalSpots})<br><strong>Estado:</strong> ${passed ? "Siguiente nodo desbloqueado (+50 XP)." : "Repasa la clase e inténtalo de nuevo."}`;
+    }
+
+    function openApiModal() { document.getElementById("api-key-input").value = localStorage.getItem(API_KEY_STORAGE) || ""; document.getElementById("api-modal").classList.remove("hidden"); }
+    function closeApiModal() { document.getElementById("api-modal").classList.add("hidden"); }
+    function saveApiKey() { localStorage.setItem(API_KEY_STORAGE, document.getElementById("api-key-input").value.trim()); updateTopbar(); closeApiModal(); }
+
+    updateTopbar();
+    renderMap();
+    calcEV();
+    calcBayes();
+  </script>
+</body>
+</html>

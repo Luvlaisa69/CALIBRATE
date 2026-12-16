@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CALIBRATE // Prediction & Decision Terminal</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-title">CALIBRATE</span>
+      <span class="brand-tag">PROBABILITY TERMINAL</span>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="live">Mercados Reales</button>
+      <button class="tab-btn" data-tab="personal">Mercados Personales</button>
+      <button class="tab-btn" data-tab="portfolio">Portafolio (<span id="open-count">0</span>)</button>
+    </nav>
+
+    <div class="wallet-panel">
+      <div class="stat">
+        <span class="stat-label">SALDO DISPONIBLE</span>
+        <span class="stat-value" id="balance-display">$1,000.00</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">EN POSICIONES</span>
+        <span class="stat-value muted" id="invested-display">$0.00</span>
+      </div>
+      <button id="btn-settings" class="btn-icon" title="Configurar API">API</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- SECCIÓN 1: MERCADOS REALES (POLYMARKET GAMMA API) -->
+    <section id="tab-live" class="tab-content active">
+      <div class="toolbar">
+        <div class="filters">
+          <button class="chip active" data-query="">Destacados</button>
+          <button class="chip" data-query="UFC">UFC / MMA</button>
+          <button class="chip" data-query="Football">Fútbol</button>
+          <button class="chip" data-query="Trump">Política</button>
+          <button class="chip" data-query="Bitcoin">Cripto / Economía</button>
+        </div>
+        <div class="search-box">
+          <input type="text" id="live-search" placeholder="Buscar evento en Polymarket (ej. Champions, Fed)...">
+          <button id="btn-search-live" class="btn-secondary">Buscar</button>
+        </div>
+      </div>
+
+      <div id="live-status" class="status-bar">Conectando con Polymarket Gamma API...</div>
+      <div id="live-grid" class="market-grid"></div>
+    </section>
+
+    <!-- SECCIÓN 2: MERCADOS PERSONALES (AMM + GEMINI) -->
+    <section id="tab-personal" class="tab-content">
+      <div class="split-layout">
+        <aside class="creator-card">
+          <h3>Nuevo Mercado Personal</h3>
+          <p class="hint">Define una hipótesis verificable. Gemini calculará la cuota inicial según tu contexto.</p>
+          
+          <label>Pregunta / Evento (Sí o No)</label>
+          <input type="text" id="new-q" placeholder="Ej. ¿Termino el módulo de analítica antes del viernes?">
+
+          <label>Contexto y variables clave</label>
+          <textarea id="new-context" rows="4" placeholder="Ej. Ya tengo el dataset limpio, me faltan 3 gráficas y tengo 4 horas libres mañana."></textarea>
+
+          <label>Fecha límite</label>
+          <input type="date" id="new-deadline">
+
+          <div class="creator-actions">
+            <button id="btn-estimate-gemini" class="btn-secondary">Estimar con Gemini</button>
+            <button id="btn-create-market" class="btn-primary">Crear Mercado</button>
+          </div>
+
+          <div id="gemini-preview" class="ai-box hidden">
+            <div class="ai-header">ESTIMACIÓN BASE GEMINI: <strong id="ai-prob-val">--%</strong></div>
+            <p id="ai-rationale"></p>
+          </div>
+        </aside>
+
+        <div class="personal-list">
+          <h3>Mercados Activos</h3>
+          <div id="personal-grid" class="market-grid single-col"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: PORTAFOLIO Y CALIBRACIÓN -->
+    <section id="tab-portfolio" class="tab-content">
+      <div class="portfolio-header">
+        <div>
+          <h3>Posiciones Abiertas</h3>
+          <p class="hint">Las cuotas de Polymarket se actualizan en vivo al entrar aquí.</p>
+        </div>
+        <button id="btn-reset-demo" class="btn-danger">Reiniciar Saldo ($1,000)</button>
+      </div>
+      <div id="positions-list" class="positions-table"></div>
+
+      <h3 style="margin-top: 2rem;">Historial Resuelto</h3>
+      <div id="history-list" class="positions-table"></div>
+    </section>
+  </main>
+
+  <!-- MODAL DE OPERACIÓN (COMPRA DE ACCIONES) -->
+  <div id="trade-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="badge" id="modal-source">POLYMARKET</span>
+        <button id="close-trade" class="close-btn">&times;</button>
+      </div>
+      <h3 id="modal-title">Título del mercado</h3>
+      
+      <div class="outcome-selector">
+        <button id="select-yes" class="outcome-btn active">
+          <span>COMPRAR SÍ</span>
+          <strong id="modal-yes-price">$0.50</strong>
+        </button>
+        <button id="select-no" class="outcome-btn">
+          <span>COMPRAR NO</span>
+          <strong id="modal-no-price">$0.50</strong>
+        </button>
+      </div>
+
+      <label>Monto a invertir (USD ficticios)</label>
+      <input type="number" id="trade-amount" value="50" min="1" step="1">
+
+      <div class="trade-summary">
+        <div><span>Acciones estimadas:</span> <strong id="calc-shares">0.00</strong></div>
+        <div><span>Pago si aciertas ($1/acción):</span> <strong id="calc-payout" class="green">$0.00</strong></div>
+        <div><span>Retorno potencial (ROI):</span> <strong id="calc-roi">+0%</strong></div>
+      </div>
+
+      <button id="btn-confirm-trade" class="btn-primary full-width">Ejecutar Orden</button>
+    </div>
+  </div>
+
+  <!-- MODAL DE ACTUALIZACIÓN BAYESIANA (GEMINI) -->
+  <div id="update-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="badge">ACTUALIZACIÓN BAYESIANA</span>
+        <button id="close-update" class="close-btn">&times;</button>
+      </div>
+      <h3 id="update-title">Mercado</h3>
+      <label>Nueva información o avance del día</label>
+      <textarea id="update-info" rows="3" placeholder="Ej. Hoy avancé 2 horas pero surgió un error en el entorno..."></textarea>
+      <button id="btn-run-update" class="btn-primary full-width" style="margin-top: 1rem;">Recalcular Probabilidad con Gemini</button>
+      <div id="update-result" class="ai-box hidden"></div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIGURACIÓN API -->
+  <div id="api-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="badge">CONFIGURACIÓN DE CONEXIONES</span>
+        <button id="close-api" class="close-btn">&times;</button>
+      </div>
+      <label>Google AI Studio API Key (Gemini)</label>
+      <input type="password" id="gemini-key-input" placeholder="AIzaSy...">
+      <p class="hint">Se guarda localmente en tu navegador (localStorage). Nunca sale de tu PC excepto hacia Google.</p>
+      <button id="btn-save-api" class="btn-primary full-width">Guardar Configuración</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

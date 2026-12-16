@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CALIBRATE // Liquid Probability Terminal</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- Chart.js para gráficas y Lucide para iconos vectoriales -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* Barra de navegación del ecosistema (integrada al estilo Liquid Glass) */
+    .ecosystem-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      margin-bottom: 1.4rem;
+      border-radius: 999px;
+      flex-wrap: wrap;
+    }
+    .ecosystem-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .eco-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: rgba(241, 245, 249, 0.72);
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+    .eco-link svg { width: 15px; height: 15px; }
+    .eco-link:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .eco-link.active {
+      color: #ffffff;
+      background: rgba(59, 130, 246, 0.22);
+      border-color: rgba(59, 130, 246, 0.5);
+    }
+    .eco-badge {
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(241, 245, 249, 0.45);
+      padding-right: 8px;
+    }
+  </style>
+</head>
+<body>
+ 
+  <!-- Orbes ambientales para el efecto Liquid Glass -->
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <header class="topbar glass">
+    <div class="brand">
+      <div class="brand-icon"><i data-lucide="activity"></i></div>
+      <div>
+        <span class="brand-title">CALIBRATE</span>
+        <span class="brand-tag">TERMINAL v3</span>
+      </div>
+    </div>
+
+    <nav class="nav-tabs glass-pill">
+      <button class="tab-btn active" data-tab="live">
+        <i data-lucide="globe"></i> Mercados Reales
+      </button>
+      <button class="tab-btn" data-tab="personal">
+        <i data-lucide="sparkles"></i> Personales
+      </button>
+      <button class="tab-btn" data-tab="portfolio">
+        <i data-lucide="pie-chart"></i> Portafolio <span class="count-pill" id="open-count">0</span>
+      </button>
+    </nav>
+
+    <div class="wallet-panel">
+      <div class="stat">
+        <span class="stat-label">DISPONIBLE</span>
+        <span class="stat-value" id="balance-display">$1,000.00</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">EN JUEGO</span>
+        <span class="stat-value muted" id="invested-display">$0.00</span>
+      </div>
+      <button id="btn-settings" class="btn-icon glass-btn" title="Configurar API">
+        <i data-lucide="key-round"></i>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- BARRA DE MÓDULOS DEL ECOSISTEMA CALIBRATE -->
+    <nav class="ecosystem-bar glass">
+      <div class="ecosystem-links">
+        <a href="index.html" class="eco-link active">
+          <i data-lucide="activity"></i> Terminal &amp; Mercados
+        </a>
+        <a href="poker-dojo.html" class="eco-link">
+          <i data-lucide="graduation-cap"></i> Poker Dojo
+        </a>
+        <a href="poker-table.html" class="eco-link"><i data-lucide="spade"></i> Mesa Poker 6-Max</a>
+        <a href="virtuals.html" class="eco-link">
+          <i data-lucide="trophy"></i> Deportes Virtuales
+        </a>
+        <a href="casino-lab.html" class="eco-link">
+          <i data-lucide="dices"></i> Casino Lab
+        </a>
+      </div>
+      <span class="eco-badge">ECOSISTEMA CALIBRATE</span>
+    </nav>
+
+    <!-- SECCIÓN 1: MERCADOS REALES (POLYMARKET GAMMA API) -->
+    <section id="tab-live" class="tab-content active">
+      <div class="toolbar">
+        <div class="filters">
+          <button class="chip active" data-query=""><i data-lucide="flame"></i> Destacados</button>
+          <button class="chip" data-query="UFC"><i data-lucide="swords"></i> UFC / MMA</button>
+          <button class="chip" data-query="Football"><i data-lucide="trophy"></i> Fútbol</button>
+          <button class="chip" data-query="Trump"><i data-lucide="landmark"></i> Política</button>
+          <button class="chip" data-query="Bitcoin"><i data-lucide="trending-up"></i> Cripto</button>
+        </div>
+        <div class="search-box">
+          <div class="input-icon-wrap">
+            <i data-lucide="search"></i>
+            <input type="text" id="live-search" placeholder="Buscar en Polymarket (ej. NBA, Champions)...">
+          </div>
+          <button id="btn-search-live" class="btn-primary pill">Buscar</button>
+        </div>
+      </div>
+
+      <div id="live-status" class="status-bar">
+        <span class="pulse-dot"></span> Conectando con Polymarket Gamma API...
+      </div>
+      <div id="live-grid" class="market-grid"></div>
+    </section>
+
+    <!-- SECCIÓN 2: MERCADOS PERSONALES (AMM + GEMINI) -->
+    <section id="tab-personal" class="tab-content">
+      <div class="split-layout">
+        <aside class="creator-card glass">
+          <div class="card-heading">
+            <i data-lucide="plus-circle"></i>
+            <h3>Nuevo Mercado Personal</h3>
+          </div>
+          <p class="hint">Crea mercados binarios (Sí/No) o de opción múltiple. Gemini estimará las cuotas iniciales.</p>
+          
+          <label>Pregunta / Evento</label>
+          <input type="text" id="new-q" placeholder="Ej. ¿Termino el proyecto antes del viernes?">
+
+          <label>Opciones (Opcional — separadas por coma)</label>
+          <input type="text" id="new-options" placeholder="Vacío = Sí / No. Ej: Opción A, Opción B, Opción C">
+
+          <label>Contexto y variables clave</label>
+          <textarea id="new-context" rows="3" placeholder="Ej. Tengo 4 horas libres mañana y ya avancé la mitad..."></textarea>
+
+          <label>Fecha límite</label>
+          <input type="date" id="new-deadline">
+
+          <div class="creator-actions">
+            <button id="btn-estimate-gemini" class="btn-secondary pill">
+              <i data-lucide="sparkles"></i> Estimar IA
+            </button>
+            <button id="btn-create-market" class="btn-primary pill">
+              <i data-lucide="plus"></i> Crear
+            </button>
+          </div>
+
+          <div id="gemini-preview" class="ai-box hidden">
+            <div class="ai-header"><i data-lucide="cpu"></i> ESTIMACIÓN BASE GEMINI</div>
+            <div id="ai-prob-list" class="ai-probs"></div>
+            <p id="ai-rationale" style="margin-top: 0.45rem;"></p>
+          </div>
+        </aside>
+
+        <div class="personal-list">
+          <div class="section-header">
+            <h3>Mercados Activos</h3>
+          </div>
+          <div id="personal-grid" class="market-grid single-col"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: PORTAFOLIO, GRÁFICAS Y CALIBRACIÓN -->
+    <section id="tab-portfolio" class="tab-content">
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card glass">
+          <span class="stat-label">PATRIMONIO TOTAL</span>
+          <strong class="kpi-val" id="kpi-equity">$1,000.00</strong>
+          <span class="kpi-sub" id="kpi-roi">0.0% ROI total</span>
+        </div>
+        <div class="kpi-card glass">
+          <span class="stat-label">TASA DE ACIERTO</span>
+          <strong class="kpi-val" id="kpi-winrate">--%</strong>
+          <span class="kpi-sub" id="kpi-resolved-count">0 mercados resueltos</span>
+        </div>
+        <div class="kpi-card glass">
+          <span class="stat-label">BRIER SCORE (CALIBRACIÓN)</span>
+          <strong class="kpi-val" id="kpi-brier">--</strong>
+          <span class="kpi-sub">Más cerca de 0.00 = Mejor</span>
+        </div>
+      </div>
+
+      <!-- Gráficas -->
+      <div class="charts-grid">
+        <div class="chart-card glass">
+          <div class="chart-header">
+            <h4><i data-lucide="trending-up"></i> Curva de Capital (Equity)</h4>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="equity-chart"></canvas>
+          </div>
+        </div>
+        <div class="chart-card glass">
+          <div class="chart-header">
+            <h4><i data-lucide="target"></i> Calibración Probabilística</h4>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="calibration-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="portfolio-header">
+        <div>
+          <h3>Posiciones Abiertas</h3>
+          <p class="hint" id="sync-status">Sincronización automática con Polymarket activa.</p>
+        </div>
+        <div class="portfolio-actions">
+          <button id="btn-sync-poly" class="btn-secondary pill">
+            <i data-lucide="refresh-cw"></i> Sincronizar Polymarket
+          </button>
+          <button id="btn-reset-demo" class="btn-danger pill">
+            <i data-lucide="rotate-ccw"></i> Reiniciar ($1,000)
+          </button>
+        </div>
+      </div>
+      <div id="positions-list" class="positions-table"></div>
+
+      <h3 style="margin-top: 2rem; margin-bottom: 1rem;">Historial Resuelto</h3>
+      <div id="history-list" class="positions-table"></div>
+    </section>
+  </main>
+
+  <!-- MODAL DE OPERACIÓN -->
+  <div id="trade-modal" class="modal hidden">
+    <div class="modal-card glass">
+      <div class="modal-header">
+        <span class="badge" id="modal-source">POLYMARKET</span>
+        <button id="close-trade" class="close-btn"><i data-lucide="x"></i></button>
+      </div>
+      <h3 id="modal-title">Título del mercado</h3>
+      
+      <div id="modal-outcomes-container" class="outcome-selector-list"></div>
+
+      <label>Monto a invertir (USD ficticios)</label>
+      <input type="number" id="trade-amount" value="50" min="1" step="1">
+
+      <div class="trade-summary">
+        <div><span>Acciones estimadas:</span> <strong id="calc-shares">0.00</strong></div>
+        <div><span>Pago si aciertas ($1/acción):</span> <strong id="calc-payout" class="green">$0.00</strong></div>
+        <div><span>Retorno potencial (ROI):</span> <strong id="calc-roi">+0%</strong></div>
+      </div>
+
+      <button id="btn-confirm-trade" class="btn-primary pill full-width">
+        <i data-lucide="check-circle"></i> Ejecutar Orden
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL DE ACTUALIZACIÓN BAYESIANA -->
+  <div id="update-modal" class="modal hidden">
+    <div class="modal-card glass">
+      <div class="modal-header">
+        <span class="badge">ACTUALIZACIÓN BAYESIANA</span>
+        <button id="close-update" class="close-btn"><i data-lucide="x"></i></button>
+      </div>
+      <h3 id="update-title">Mercado</h3>
+      <label>Nueva información o avance del día</label>
+      <textarea id="update-info" rows="3" placeholder="Ej. Hoy ocurrió un cambio clave que favorece a una opción..."></textarea>
+      <button id="btn-run-update" class="btn-primary pill full-width" style="margin-top: 0.5rem;">
+        <i data-lucide="sparkles"></i> Recalcular Cuotas con Gemini
+      </button>
+      <div id="update-result" class="ai-box hidden"></div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIGURACIÓN API -->
+  <div id="api-modal" class="modal hidden">
+    <div class="modal-card glass">
+      <div class="modal-header">
+        <span class="badge">CONEXIÓN GOOGLE AI STUDIO</span>
+        <button id="close-api" class="close-btn"><i data-lucide="x"></i></button>
+      </div>
+      <label>API Key de Gemini</label>
+      <input type="password" id="gemini-key-input" placeholder="AIzaSy...">
+      <p class="hint">Se guarda localmente en tu navegador (localStorage).</p>
+      <button id="btn-save-api" class="btn-primary pill full-width">Guardar Configuración</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

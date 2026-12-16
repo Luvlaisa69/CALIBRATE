@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CALIBRATE // Deportes Virtuales Pro</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --bg-main: #090b0f;
+      --bg-panel: rgba(17, 21, 28, 0.72);
+      --bg-card: rgba(22, 27, 36, 0.82);
+      --bg-hover: rgba(35, 43, 58, 0.9);
+      --border: rgba(255, 255, 255, 0.11);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #3b82f6;
+      --accent-dim: rgba(59, 130, 246, 0.18);
+      --green: #10b981;
+      --green-dim: rgba(16, 185, 129, 0.16);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.16);
+      --amber: #f59e0b;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.8); } }
+    @keyframes logEntry { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes bannerPop { 0% { opacity: 0; transform: scale(0.9); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes hitShake {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      25% { transform: translate(-60%, -53%) scale(1.14); }
+      75% { transform: translate(-40%, -47%) scale(0.94); }
+    }
+    @keyframes faceImpact {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      30% { transform: scale(0.93) rotate(-6deg); }
+      70% { transform: scale(1.04) rotate(4deg); }
+    }
+    @keyframes bloodAppear {
+      0% { opacity: 0; transform: scale(0.25); }
+      100% { opacity: 0.92; transform: scale(1); }
+    }
+    @keyframes horseGallop {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-2.5px) rotate(-3deg); }
+    }
+    @keyframes subLockPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+      50% { transform: scale(1.08); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    }
+
+    .hidden { display: none !important; }
+
+    .ecosystem-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 8px 12px; margin-bottom: 1.4rem;
+      border-radius: 999px; flex-wrap: wrap;
+    }
+    .ecosystem-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .eco-link {
+      display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px;
+      border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+      text-decoration: none; color: rgba(241, 245, 249, 0.72);
+      border: 1px solid transparent; transition: all 0.2s ease;
+    }
+    .eco-link svg { width: 15px; height: 15px; }
+    .eco-link:hover { color: #fff; background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.14); }
+    .eco-link.active { color: #fff; background: rgba(59, 130, 246, 0.22); border-color: rgba(59, 130, 246, 0.5); }
+    .eco-badge { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(241,245,249,0.45); padding-right: 8px; }
+
+    .v-grid { display: grid; grid-template-columns: 1fr 355px; gap: 22px; align-items: start; }
+    @media (max-width: 960px) { .v-grid { grid-template-columns: 1fr; } }
+
+    .sport-tabs { display: flex; gap: 10px; margin-bottom: 18px; }
+    .sport-tab {
+      flex: 1; background: var(--bg-panel); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); color: var(--text-secondary);
+      padding: 12px; border-radius: 12px; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      gap: 8px; transition: all 0.2s;
+    }
+    .sport-tab svg { width: 16px; height: 16px; }
+    .sport-tab.active { background: var(--accent-dim); border-color: var(--accent); color: #fff; }
+
+    .arena-panel, .markets-panel, .betslip-panel {
+      background: var(--bg-panel); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    }
+    .arena-panel { margin-bottom: 18px; }
+    .betslip-panel { position: sticky; top: 84px; }
+
+    .scoreboard {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+      gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .team-name { font-size: 1.05rem; font-weight: 600; }
+    .team-sub { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+    .score-center { text-align: center; font-family: var(--font-mono); }
+    .score-digits { font-size: 1.65rem; font-weight: 700; letter-spacing: 0.08em; }
+    .live-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--amber); margin-top: 2px; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); animation: pulseDot 1.1s infinite; }
+
+    .speed-toggle { margin-top: 6px; display: inline-flex; gap: 4px; }
+    .speed-btn {
+      background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted);
+      font-family: var(--font-mono); font-size: 0.65rem; padding: 2px 8px; border-radius: 99px; cursor: pointer;
+    }
+    .speed-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+
+    .live-stats-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      margin-bottom: 14px; font-family: var(--font-mono); font-size: 0.72rem;
+    }
+    @media (max-width: 650px) { .live-stats-strip { grid-template-columns: repeat(2, 1fr); } }
+    .mini-stat {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; color: var(--text-secondary);
+    }
+    .mini-stat strong { color: var(--text-primary); }
+
+    /* Cancha Fútbol */
+    .pitch-box {
+      position: relative; width: 100%; height: 225px;
+      background: repeating-linear-gradient(90deg, rgba(13,34,28,0.95) 0px, rgba(13,34,28,0.95) 45px, rgba(17,44,36,0.95) 45px, rgba(17,44,36,0.95) 90px);
+      border: 2px solid rgba(16, 185, 129, 0.32); border-radius: 12px; overflow: hidden; margin-bottom: 14px;
+    }
+    .pitch-overlay-banner {
+      position: absolute; inset: 0; background: rgba(9, 11, 15, 0.88);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 12; animation: bannerPop 0.25s ease; gap: 6px; text-align: center; padding: 14px;
+    }
+    .pitch-overlay-banner h2 { font-family: var(--font-mono); font-size: 1.35rem; color: var(--green); }
+    .pitch-overlay-banner p { font-size: 0.84rem; color: var(--text-secondary); }
+
+    .player-jersey {
+      position: absolute; width: 18px; height: 18px; border-radius: 50%;
+      transform: translate(-50%, -50%); transition: left 1.2s ease, top 1.2s ease;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 0.56rem; font-weight: 800; color: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.6); z-index: 3;
+    }
+    .player-jersey.home { background: #2563eb; border: 1.5px solid #93c5fd; }
+    .player-jersey.away { background: #dc2626; border: 1.5px solid #fca5a5; }
+    .player-jersey.gk { background: #f59e0b; color: #090b0f; border: 1.5px solid #fef3c7; }
+
+    .ball-marker {
+      position: absolute; width: 18px; height: 18px;
+      top: 50%; left: 50%; transform: translate(-50%, -50%);
+      transition: left 1s cubic-bezier(0.22, 1, 0.36, 1), top 1s ease; z-index: 5;
+      filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.9));
+    }
+
+    /* Octágono UFC */
+    .ufc-stage {
+      position: relative; display: grid; grid-template-columns: 1fr 180px 1fr; gap: 16px; align-items: center;
+      background: rgba(9, 11, 15, 0.65); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; margin-bottom: 14px; overflow: hidden;
+    }
+    @media (max-width: 720px) { .ufc-stage { grid-template-columns: 1fr; } }
+
+    .fighter-corner { display: flex; flex-direction: column; gap: 8px; }
+    .face-hud-row { display: flex; align-items: center; gap: 10px; }
+    .face-hud-row.right { flex-direction: row-reverse; text-align: right; }
+
+    .fighter-face-box {
+      width: 64px; height: 64px; border-radius: 14px;
+      background: rgba(17, 24, 39, 0.9); border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; flex-shrink: 0;
+    }
+    .fighter-face-box.a { border-color: var(--accent); }
+    .fighter-face-box.b { border-color: var(--red); }
+    .fighter-face-box.face-hit { animation: faceImpact 0.38s ease; }
+
+    .bar-label { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-secondary); margin-bottom: 3px; }
+    .bar-track { height: 8px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; transition: width 0.75s ease, background 0.3s; }
+    .bar-fill.hp { background: var(--green); }
+    .bar-fill.hp.low { background: var(--red); }
+    .bar-fill.sta { background: var(--accent); }
+
+    .damage-status-pill {
+      font-family: var(--font-mono); font-size: 0.66rem; color: var(--text-muted);
+      background: rgba(255,255,255,0.04); padding: 3px 8px; border-radius: 6px;
+    }
+    .damage-status-pill.bleeding { color: var(--red); background: var(--red-dim); border: 1px solid rgba(239,68,68,0.3); }
+
+    .octagon-box { position: relative; width: 170px; height: 170px; margin: 0 auto; }
+    .fighter-avatar {
+      position: absolute; width: 42px; height: 42px; border-radius: 50%;
+      transform: translate(-50%, -50%); transition: left 0.85s ease, top 0.85s ease;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 5; user-select: none;
+    }
+    .fighter-avatar.a { background: rgba(59, 130, 246, 0.25); border: 2px solid var(--accent); box-shadow: 0 0 14px rgba(59, 130, 246, 0.45); }
+    .fighter-avatar.b { background: rgba(239, 68, 68, 0.25); border: 2px solid var(--red); box-shadow: 0 0 14px rgba(239, 68, 68, 0.45); }
+    .fighter-avatar.hit-shake { animation: hitShake 0.35s ease; filter: brightness(1.4); }
+    .fighter-avatar.sub-lock { animation: subLockPulse 0.9s infinite; }
+    .fighter-tag-mini {
+      font-family: var(--font-mono); font-size: 0.54rem; font-weight: 800; color: #fff;
+      background: rgba(9, 11, 15, 0.85); padding: 0 4px; border-radius: 4px; margin-top: -2px;
+    }
+    .blood-drop {
+      position: absolute; width: 10px; height: 10px; border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg); background: #dc2626;
+      box-shadow: 0 0 8px rgba(220, 38, 38, 0.75); pointer-events: none; z-index: 3;
+      animation: bloodAppear 0.35s ease forwards;
+    }
+
+    .finish-anim-overlay {
+      position: absolute; inset: 0; background: rgba(9, 11, 15, 0.86);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 15; animation: bannerPop 0.3s ease; text-align: center; padding: 14px; gap: 6px;
+    }
+    .finish-anim-title { font-family: var(--font-mono); font-size: 1.25rem; font-weight: 800; letter-spacing: 0.06em; }
+
+    /* Pista Caballos */
+    .track-box {
+      display: flex; flex-direction: column; gap: 10px;
+      background: linear-gradient(180deg, rgba(16, 28, 22, 0.8) 0%, rgba(14, 18, 26, 0.9) 100%);
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px;
+    }
+    .track-markers {
+      display: grid; grid-template-columns: 145px 1fr 44px; gap: 10px;
+      font-family: var(--font-mono); font-size: 0.62rem; color: var(--text-muted);
+    }
+    .markers-bar { display: flex; justify-content: space-between; padding: 0 6px; }
+    .horse-lane { display: grid; grid-template-columns: 145px 1fr 44px; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 0.74rem; }
+    .lane-rail {
+      position: relative; height: 34px;
+      background: repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 20px, rgba(255,255,255,0.06) 20px, rgba(255,255,255,0.06) 40px);
+      border: 1px solid rgba(255,255,255,0.08); border-right: 4px dashed var(--amber);
+      border-radius: 8px; overflow: hidden;
+    }
+    .horse-runner {
+      position: absolute; top: 2px; bottom: 2px; left: 0%; width: 54px;
+      display: flex; align-items: center; justify-content: center; transition: left 1.1s linear;
+    }
+    .horse-runner.galloping svg { animation: horseGallop 0.35s infinite; }
+
+    /* Narración */
+    .commentary-feed {
+      background: rgba(9, 11, 15, 0.72); border: 1px solid var(--border); border-radius: 10px;
+      height: 215px; overflow-y: auto; padding: 14px; display: flex; flex-direction: column;
+      gap: 9px; font-family: var(--font-mono); font-size: 0.79rem; line-height: 1.55;
+    }
+    .log-line { color: var(--text-secondary); animation: logEntry 0.3s ease; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+    .log-line.highlight { color: var(--green); font-weight: 600; }
+    .log-line.danger { color: var(--red); font-weight: 600; }
+    .log-line.warn { color: var(--amber); }
+    .log-time { color: var(--text-muted); margin-right: 8px; font-weight: 700; }
+
+    .post-event-bar {
+      margin-top: 14px; padding: 14px 16px; background: var(--accent-dim);
+      border: 1px solid var(--accent); border-radius: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+
+    /* Mercados */
+    .market-group { margin-bottom: 18px; }
+    .market-group:last-child { margin-bottom: 0; }
+    .market-title { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 9px; }
+    .odds-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 9px; }
+    .odd-btn {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; transition: all 0.15s; color: var(--text-primary); text-align: left; gap: 8px;
+    }
+    .odd-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--bg-hover); }
+    .odd-btn.selected { border-color: var(--accent); background: var(--accent-dim); }
+    .odd-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .odd-label { font-size: 0.78rem; color: var(--text-secondary); }
+    .odd-val { font-family: var(--font-mono); font-weight: 700; font-size: 0.84rem; color: var(--amber); }
+
+    /* Boleto */
+    .betslip-header {
+      font-family: var(--font-mono); font-size: 0.84rem; font-weight: 700;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .parlay-badge { font-size: 0.68rem; padding: 2px 8px; border-radius: 99px; background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent); }
+    .legs-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .leg-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .leg-item.win { border-color: var(--green); background: var(--green-dim); }
+    .leg-item.lose { border-color: var(--red); background: var(--red-dim); }
+    .leg-mkt { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); display: block; }
+    .leg-lbl { font-size: 0.82rem; font-weight: 600; }
+    .leg-right { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 0.82rem; color: var(--amber); font-weight: 700; }
+    .btn-remove { background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 1rem; }
+    .btn-remove:hover { color: var(--red); }
+
+    .summary-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+    .sum-row { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.8rem; margin-bottom: 6px; }
+    .stake-input { width: 100%; background: rgba(9,11,15,0.75); border: 1px solid var(--border); color: var(--text-primary); padding: 10px; border-radius: 8px; font-family: var(--font-mono); font-size: 0.9rem; margin: 8px 0; }
+    .btn-action { width: 100%; background: var(--accent); color: #fff; border: none; padding: 12px; border-radius: 99px; font-family: var(--font-mono); font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+    .btn-action:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-action.green { background: var(--green); color: #090b0f; }
+    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); padding: 7px 12px; border-radius: 99px; font-family: var(--font-mono); font-size: 0.74rem; cursor: pointer; }
+    .btn-ghost:hover { border-color: var(--accent); color: #fff; }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <header class="topbar glass">
+    <div class="brand">
+      <div class="brand-icon"><i data-lucide="trophy"></i></div>
+      <div>
+        <span class="brand-title">CALIBRATE</span>
+        <span class="brand-tag">VIRTUALES PRO</span>
+      </div>
+    </div>
+
+    <div class="wallet-panel">
+      <div class="stat">
+        <span class="stat-label">DISPONIBLE</span>
+        <span class="stat-value" id="ui-balance">$1,000.00</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="ecosystem-bar glass">
+      <div class="ecosystem-links">
+        <a href="index.html" class="eco-link"><i data-lucide="activity"></i> Terminal &amp; Mercados</a>
+        <a href="poker-dojo.html" class="eco-link"><i data-lucide="graduation-cap"></i> Poker Dojo</a>
+        <a href="poker-table.html" class="eco-link"><i data-lucide="spade"></i> Mesa Poker 6-Max</a>
+        <a href="virtuals.html" class="eco-link active"><i data-lucide="trophy"></i> Deportes Virtuales</a>
+        <a href="casino-lab.html" class="eco-link"><i data-lucide="dices"></i> Casino Lab</a>
+      </div>
+      <span class="eco-badge">ECOSISTEMA CALIBRATE</span>
+    </nav>
+
+    <div class="v-grid">
+      <div>
+        <div class="sport-tabs">
+          <button class="sport-tab active" id="tab-football" onclick="switchSport('football')"><i data-lucide="circle-dot"></i> Fútbol Virtual</button>
+          <button class="sport-tab" id="tab-ufc" onclick="switchSport('ufc')"><i data-lucide="swords"></i> UFC Virtual</button>
+          <button class="sport-tab" id="tab-horses" onclick="switchSport('horses')"><i data-lucide="flag"></i> Carrera Caballos</button>
+        </div>
+
+        <section class="arena-panel">
+          <div class="scoreboard">
+            <div>
+              <div class="team-name" id="name-a">Equipo A</div>
+              <div class="team-sub" id="sub-a">ATK: 85 · DEF: 82</div>
+            </div>
+            <div class="score-center">
+              <div class="score-digits" id="score-display">0 - 0</div>
+              <div class="live-badge"><span class="live-dot"></span><span id="clock-display">PRE-EVENTO</span></div>
+              <div class="speed-toggle">
+                <button class="speed-btn active" id="spd-1" onclick="setSpeed(1)">1x PAUSADO</button>
+                <button class="speed-btn" id="spd-2" onclick="setSpeed(2)">2x RÁPIDO</button>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div class="team-name" id="name-b">Equipo B</div>
+              <div class="team-sub" id="sub-b">ATK: 80 · DEF: 79</div>
+            </div>
+          </div>
+
+          <div class="live-stats-strip" id="football-stats">
+            <div class="mini-stat"><span>POSESIÓN</span><strong id="stat-poss">50% - 50%</strong></div>
+            <div class="mini-stat"><span>TIROS</span><strong id="stat-shots">0 - 0</strong></div>
+            <div class="mini-stat"><span>CÓRNERS</span><strong id="stat-corners">0</strong></div>
+            <div class="mini-stat"><span>TARJETAS</span><strong id="stat-cards">0</strong></div>
+          </div>
+
+          <!-- 1. FÚTBOL -->
+          <div class="pitch-box" id="visual-football">
+            <svg viewBox="0 0 600 225" width="100%" height="100%" style="position:absolute;inset:0;opacity:0.34;">
+              <rect x="14" y="8" width="572" height="209" fill="none" stroke="#fff" stroke-width="2"/>
+              <line x1="300" y1="8" x2="300" y2="217" stroke="#fff" stroke-width="2"/>
+              <circle cx="300" cy="112" r="40" fill="none" stroke="#fff" stroke-width="2"/>
+              <circle cx="300" cy="112" r="3" fill="#fff"/>
+              <rect x="14" y="50" width="76" height="125" fill="none" stroke="#fff" stroke-width="2"/>
+              <circle cx="66" cy="112" r="2.5" fill="#fff"/>
+              <rect x="510" y="50" width="76" height="125" fill="none" stroke="#fff" stroke-width="2"/>
+              <circle cx="534" cy="112" r="2.5" fill="#fff"/>
+              <rect x="2" y="82" width="12" height="60" fill="rgba(255,255,255,0.18)" stroke="#fff" stroke-width="2"/>
+              <rect x="586" y="82" width="12" height="60" fill="rgba(255,255,255,0.18)" stroke="#fff" stroke-width="2"/>
+              <circle cx="14" cy="8" r="4" fill="#f59e0b"/><circle cx="586" cy="8" r="4" fill="#f59e0b"/>
+              <circle cx="14" cy="217" r="4" fill="#f59e0b"/><circle cx="586" cy="217" r="4" fill="#f59e0b"/>
+            </svg>
+            <div id="pitch-players"></div>
+            <div class="ball-marker" id="football-ball">
+              <svg viewBox="0 0 24 24" width="18" height="18">
+                <circle cx="12" cy="12" r="10" fill="#ffffff" stroke="#090b0f" stroke-width="2"/>
+                <polygon points="12,7 16,10 14.5,15 9.5,15 8,10" fill="#090b0f"/>
+              </svg>
+            </div>
+            <div class="pitch-overlay-banner hidden" id="goal-banner">
+              <div id="goal-banner-icon"></div>
+              <h2 id="goal-banner-title">¡GOOOL!</h2>
+              <p id="goal-banner-sub">Remate cruzado</p>
+            </div>
+          </div>
+
+          <!-- 2. UFC -->
+          <div class="ufc-stage hidden" id="visual-ufc">
+            <div class="fighter-corner">
+              <div class="face-hud-row">
+                <div class="fighter-face-box a" id="face-box-a"></div>
+                <div style="flex:1;">
+                  <div class="bar-label"><span id="hud-label-a">SALUD</span><span id="hp-a-val">100%</span></div>
+                  <div class="bar-track"><div class="bar-fill hp" id="hp-a-bar" style="width:100%;"></div></div>
+                  <div class="bar-label" style="margin-top:6px;"><span>STAMINA</span><span id="sta-a-val">100%</span></div>
+                  <div class="bar-track"><div class="bar-fill sta" id="sta-a-bar" style="width:100%;"></div></div>
+                </div>
+              </div>
+              <div class="damage-status-pill" id="dmg-status-a">Estado: Intacto</div>
+            </div>
+
+            <div class="octagon-box">
+              <svg viewBox="0 0 170 170" width="170" height="170">
+                <polygon points="50,8 120,8 162,50 162,120 120,162 50,162 8,120 8,50" fill="#111827" stroke="#334155" stroke-width="3"/>
+                <polygon points="58,24 112,24 146,58 146,112 112,146 58,146 24,112 24,58" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="4 4"/>
+              </svg>
+              <div id="ufc-blood-layer"></div>
+              <div class="fighter-avatar a" id="ufc-tok-a" style="left:32%;top:52%;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="2.2"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+                <span class="fighter-tag-mini" id="tag-a">FA</span>
+              </div>
+              <div class="fighter-avatar b" id="ufc-tok-b" style="left:68%;top:52%;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fca5a5" stroke-width="2.2"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+                <span class="fighter-tag-mini" id="tag-b">FB</span>
+              </div>
+            </div>
+
+            <div class="fighter-corner">
+              <div class="face-hud-row right">
+                <div class="fighter-face-box b" id="face-box-b"></div>
+                <div style="flex:1;">
+                  <div class="bar-label"><span id="hud-label-b">SALUD</span><span id="hp-b-val">100%</span></div>
+                  <div class="bar-track"><div class="bar-fill hp" id="hp-b-bar" style="width:100%;"></div></div>
+                  <div class="bar-label" style="margin-top:6px;"><span>STAMINA</span><span id="sta-b-val">100%</span></div>
+                  <div class="bar-track"><div class="bar-fill sta" id="sta-b-bar" style="width:100%;"></div></div>
+                </div>
+              </div>
+              <div class="damage-status-pill" id="dmg-status-b" style="text-align:right;">Estado: Intacto</div>
+            </div>
+
+            <div class="finish-anim-overlay hidden" id="ufc-finish-overlay">
+              <div id="ufc-finish-icon"></div>
+              <div class="finish-anim-title" id="ufc-finish-title">KO / TKO</div>
+              <div style="font-size:0.82rem;color:var(--text-secondary);" id="ufc-finish-sub">Combate detenido</div>
+            </div>
+          </div>
+
+          <!-- 3. CABALLOS -->
+          <div class="track-box hidden" id="visual-horses"></div>
+
+          <!-- Narración -->
+          <div class="commentary-feed" id="commentary-log"></div>
+
+          <div class="post-event-bar hidden" id="post-event-bar">
+            <div>
+              <strong style="font-family:var(--font-mono);font-size:0.84rem;">EVENTO FINALIZADO</strong>
+              <div style="font-size:0.8rem;color:var(--text-secondary);" id="post-event-msg">Boleto liquidado.</div>
+            </div>
+            <button class="btn-action green" style="width:auto;padding:9px 18px;" onclick="generateNewEvent()">SIGUIENTE MATCH / PELEA</button>
+          </div>
+        </section>
+
+        <section class="markets-panel" id="markets-container"></section>
+      </div>
+
+      <aside class="betslip-panel">
+        <div class="betslip-header">
+          <span>BOLETO DE APUESTAS</span>
+          <span class="parlay-badge" id="parlay-badge">VACÍO</span>
+        </div>
+
+        <div id="ticket-empty" style="color:var(--text-muted);font-size:0.83rem;margin-bottom:14px;">
+          Selecciona una o varias cuotas para armar una apuesta simple o combinada (Parlay).
+        </div>
+
+        <div class="legs-list" id="legs-list"></div>
+
+        <div id="ticket-summary" class="summary-box hidden">
+          <div class="sum-row"><span>Cuota Total:</span><strong style="color:var(--amber);" id="total-odd">1.00</strong></div>
+          <input type="number" id="stake-input" class="stake-input" value="50" min="1" oninput="updatePotentialReturn()">
+          <div class="sum-row" style="margin-bottom:0;">
+            <span>Retorno potencial:</span>
+            <strong style="color:var(--green);" id="ticket-payout">$0.00</strong>
+          </div>
+        </div>
+
+        <button class="btn-action" id="btn-start-sim" onclick="startSimulation()">INICIAR EVENTO EN VIVO</button>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn-ghost" style="flex:1;" onclick="generateNewEvent()" id="btn-new-event">CAMBIAR MATCH</button>
+          <button class="btn-ghost" style="flex:1;" onclick="resetBankroll()">RECARGAR $1K</button>
+        </div>
+
+        <div id="history-widget"></div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="history.js"></script>
+  <script>
+    const BANKROLL_KEY = "calibrate_shared_bankroll";
+    let balance = parseFloat(localStorage.getItem(BANKROLL_KEY));
+    if (isNaN(balance)) balance = 1000.00;
+    let speedMultiplier = 1;
+
+    function updateBalance(delta = 0) {
+      balance = +(balance + delta).toFixed(2);
+      localStorage.setItem(BANKROLL_KEY, balance);
+      document.getElementById("ui-balance").textContent = `$${balance.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+    }
+    function resetBankroll() { balance = 1000.00; updateBalance(0); }
+    function setSpeed(mult) {
+      if (isRunning) return;
+      speedMultiplier = mult;
+      document.getElementById("spd-1").classList.toggle("active", mult === 1);
+      document.getElementById("spd-2").classList.toggle("active", mult === 2);
+    }
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+    const FOOTBALL_TEAMS = [
+      { name: "Madrid Royal", atk: 91, def: 86 }, { name: "Barcelona Blau", atk: 89, def: 84 },
+      { name: "Manchester Sky", atk: 90, def: 87 }, { name: "London Arsenal", atk: 87, def: 86 },
+      { name: "Munich Bavaria", atk: 90, def: 85 }, { name: "Paris Saint", atk: 88, def: 82 },
+      { name: "Milano Inter", atk: 86, def: 87 }, { name: "Liverpool Reds", atk: 88, def: 84 },
+      { name: "Bogotá Millonarios", atk: 80, def: 79 }, { name: "Medellín Nacional", atk: 81, def: 78 },
+      { name: "Buenos Aires River", atk: 84, def: 81 }, { name: "Boca Xeneize", atk: 82, def: 82 },
+      { name: "Rio Flamengo", atk: 85, def: 80 }, { name: "Sao Paulo Palmeiras", atk: 84, def: 83 },
+      { name: "Lisboa Benfica", atk: 83, def: 81 }, { name: "Amsterdam Ajax", atk: 81, def: 78 },
+      { name: "Dortmund Yellow", atk: 85, def: 79 }, { name: "Napoli Azzurri", atk: 84, def: 82 }
+    ];
+
+    const UFC_FIGHTERS = [
+      { name: "Alex 'Poatan' Pereira", style: "Kickboxer", str: 95, grp: 68, skin: "#c68642", hair: "bald", beard: true },
+      { name: "Islam Makhachev", style: "Sambo / Grappler", str: 78, grp: 96, skin: "#e0ac69", hair: "short", beard: true },
+      { name: "Ilia Topuria", style: "Boxer / All-Rounder", str: 92, grp: 86, skin: "#d99b66", hair: "short", beard: true },
+      { name: "Carlos Prates", style: "Muay Thai", str: 90, grp: 73, skin: "#b87a3d", hair: "mohawk", beard: false },
+      { name: "Caio Borralho", style: "Fighting Nerds / BJJ", str: 84, grp: 89, skin: "#d2945e", hair: "short", beard: true },
+      { name: "Jean Silva", style: "Fighting Nerds / Striker", str: 89, grp: 77, skin: "#a56934", hair: "mohawk", beard: false },
+      { name: "Khamzat Chimaev", style: "Wrestler", str: 82, grp: 95, skin: "#e0ac69", hair: "short", beard: true },
+      { name: "Max Holloway", style: "Volume Boxer", str: 92, grp: 76, skin: "#c68642", hair: "short", beard: false },
+      { name: "Ian Machado Garry", style: "Technical Striker", str: 87, grp: 78, skin: "#f1c27d", hair: "mohawk", beard: false },
+      { name: "Joshua Van", style: "Boxer", str: 86, grp: 75, skin: "#d2945e", hair: "short", beard: false },
+      { name: "Charles Oliveira", style: "BJJ Specialist", str: 84, grp: 94, skin: "#c68642", hair: "blonde", beard: false },
+      { name: "Tom Aspinall", style: "Heavyweight Finisher", str: 93, grp: 88, skin: "#f1c27d", hair: "short", beard: true },
+      { name: "Ciryl Gane", style: "Muay Thai", str: 90, grp: 72, skin: "#8d5524", hair: "bald", beard: true },
+      { name: "Arman Tsarukyan", style: "Wrestler", str: 83, grp: 91, skin: "#d99b66", hair: "short", beard: true },
+      { name: "Merab Dvalishvili", style: "Cardio Wrestler", str: 76, grp: 93, skin: "#d2945e", hair: "short", beard: true },
+      { name: "Dricus Du Plessis", style: "Brawler", str: 86, grp: 85, skin: "#f1c27d", hair: "short", beard: false },
+      { name: "Sean O'Malley", style: "Sniper Striker", str: 91, grp: 74, skin: "#f1c27d", hair: "pink", beard: false },
+      { name: "Shavkat Rakhmonov", style: "Finisher", str: 88, grp: 90, skin: "#d2945e", hair: "short", beard: false }
+    ];
+
+    const HORSES_POOL = [
+      { name: "Relámpago Azul", speed: 90, color: "#3b82f6" }, { name: "Sombra Negra", speed: 87, color: "#10b981" },
+      { name: "Emperador Real", speed: 85, color: "#f59e0b" }, { name: "Halcón Dorado", speed: 82, color: "#ef4444" },
+      { name: "Tormenta Andina", speed: 80, color: "#8b5cf6" }, { name: "Cometa Veloz", speed: 78, color: "#ec4899" },
+      { name: "Furia del Norte", speed: 86, color: "#06b6d4" }, { name: "Centella", speed: 83, color: "#84cc16" },
+      { name: "Viento Sur", speed: 79, color: "#f97316" }, { name: "Diamante Puro", speed: 88, color: "#6366f1" },
+      { name: "Rayo Nocturno", speed: 84, color: "#14b8a6" }, { name: "Tornado", speed: 76, color: "#e11d48" },
+      { name: "Pegaso", speed: 81, color: "#a855f7" }, { name: "Almirante", speed: 77, color: "#eab308" }
+    ];
+
+    function renderFighterFaceSvg(fighter, hp) {
+      const dmg = 100 - hp;
+      const hairColors = { short: "#1e293b", mohawk: "#0f172a", blonde: "#facc15", pink: "#ec4899" };
+      let hairSvg = "";
+      if (fighter.hair !== "bald") {
+        const hc = hairColors[fighter.hair] || "#1e293b";
+        hairSvg = fighter.hair === "mohawk"
+          ? `<path d="M24 10 Q32 4 40 10 L38 20 L26 20 Z" fill="${hc}"/>`
+          : `<path d="M16 24 Q20 10 32 10 Q44 10 48 24 Q40 18 24 18 Z" fill="${hc}"/>`;
+      }
+      const beardSvg = fighter.beard ? `<path d="M18 36 Q18 52 32 54 Q46 52 46 36 L42 38 Q32 44 22 38 Z" fill="#1e293b" opacity="0.85"/>` : "";
+      const cheekRx = dmg > 45 ? 17 : 15;
+      const bruise1 = dmg > 20 ? `<ellipse cx="22" cy="31" rx="${dmg > 55 ? 6 : 4}" ry="${dmg > 55 ? 4.5 : 3}" fill="#6b21a8" opacity="${Math.min(0.8, dmg / 90)}"/>` : "";
+      const bruise2 = dmg > 40 ? `<ellipse cx="42" cy="33" rx="5" ry="3.5" fill="#7e22ce" opacity="${Math.min(0.75, (dmg - 20) / 90)}"/>` : "";
+      const leftEye = dmg > 65 ? `<line x1="20" y1="28" x2="27" y2="29" stroke="#090b0f" stroke-width="2.4" stroke-linecap="round"/>` : `<circle cx="24" cy="28" r="2.2" fill="#090b0f"/>`;
+      const rightEye = dmg > 35 ? `<line x1="37" y1="29" x2="44" y2="28" stroke="#090b0f" stroke-width="2.4" stroke-linecap="round"/>` : `<circle cx="40" cy="28" r="2.2" fill="#090b0f"/>`;
+      const cutBrow = dmg > 25 ? `<path d="M36 22 L43 24" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round"/><path d="M41 24 Q42 31 40 37" stroke="#dc2626" stroke-width="1.8" fill="none"/>` : "";
+      const noseBlood = dmg > 50 ? `<path d="M31 35 L30 42 M33 35 L34 41" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round"/>` : "";
+      const mouthBlood = dmg > 70
+        ? `<path d="M27 44 Q32 42 37 44" stroke="#dc2626" stroke-width="2.5" fill="none"/><circle cx="36" cy="47" r="2" fill="#dc2626"/>`
+        : `<path d="M27 43 Q32 41 37 43" stroke="#090b0f" stroke-width="2" fill="none"/>`;
+
+      return `
+        <svg viewBox="0 0 64 64" width="60" height="60">
+          <ellipse cx="32" cy="33" rx="${cheekRx}" ry="19" fill="${fighter.skin}"/>
+          ${hairSvg}${beardSvg}${bruise1}${bruise2}
+          <line x1="19" y1="24" x2="27" y2="25" stroke="#090b0f" stroke-width="2" stroke-linecap="round"/>
+          <line x1="37" y1="25" x2="45" y2="24" stroke="#090b0f" stroke-width="2" stroke-linecap="round"/>
+          ${leftEye}${rightEye}
+          <path d="M32 28 L30 35 L34 35" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="1.6"/>
+          ${cutBrow}${noseBlood}${mouthBlood}
+        </svg>`;
+    }
+
+    function renderHorseRunnerSvg(color, num) {
+      return `
+        <svg viewBox="0 0 64 36" width="52" height="30">
+          <path d="M16 24 L10 33 M22 24 L18 33 M42 23 L49 32 M46 22 L54 29" stroke="${color}" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M14 19 Q28 13 44 17 L51 9 L56 12 L50 21 Q34 25 14 23 Z" fill="${color}"/>
+          <path d="M14 19 Q6 17 5 24" stroke="${color}" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="33" cy="9" r="3.5" fill="#f8fafc"/>
+          <path d="M29 13 L37 13 L35 19 L30 19 Z" fill="#090b0f"/>
+          <rect x="24" y="15" width="11" height="8" rx="2" fill="#f8fafc"/>
+          <text x="29.5" y="21" text-anchor="middle" fill="#090b0f" font-family="JetBrains Mono" font-size="6.5" font-weight="800">${num}</text>
+        </svg>`;
+    }
+
+    let currentSport = "football", currentEvent = null, selectedLegs = [], simTimer = null, isRunning = false;
+
+    function switchSport(sport) {
+      if (isRunning) return;
+      currentSport = sport;
+      document.querySelectorAll(".sport-tab").forEach(t => t.classList.remove("active"));
+      document.getElementById(`tab-${sport}`).classList.add("active");
+      document.getElementById("visual-football").classList.toggle("hidden", sport !== "football");
+      document.getElementById("football-stats").classList.toggle("hidden", sport !== "football");
+      document.getElementById("visual-ufc").classList.toggle("hidden", sport !== "ufc");
+      document.getElementById("visual-horses").classList.toggle("hidden", sport !== "horses");
+      generateNewEvent();
+    }
+
+    function generateNewEvent() {
+      if (isRunning) return;
+      selectedLegs = [];
+      renderBetslip();
+      clearLog();
+      document.getElementById("post-event-bar").classList.add("hidden");
+      document.getElementById("goal-banner").classList.add("hidden");
+      document.getElementById("ufc-finish-overlay").classList.add("hidden");
+      document.getElementById("ufc-tok-a").classList.remove("sub-lock");
+      document.getElementById("ufc-tok-b").classList.remove("sub-lock");
+
+      if (currentSport === "football") {
+        const shuffled = [...FOOTBALL_TEAMS].sort(() => 0.5 - Math.random());
+        const home = shuffled[0], away = shuffled[1];
+        const diff = (home.atk - away.def) - (away.atk - home.def);
+        const pHome = Math.min(0.68, Math.max(0.22, 0.44 + diff * 0.015));
+        const pDraw = 0.26;
+        const pAway = +(1 - pHome - pDraw).toFixed(2);
+
+        currentEvent = {
+          sport: "football", home, away, pHome, pDraw, pAway,
+          markets: [
+            { key: "1X2", title: "Resultado Final (1X2)", options: [
+              { id: "1", label: home.name, odd: +(0.94 / pHome).toFixed(2) },
+              { id: "X", label: "Empate", odd: +(0.94 / pDraw).toFixed(2) },
+              { id: "2", label: away.name, odd: +(0.94 / pAway).toFixed(2) }
+            ]},
+            { key: "DOUBLE_CHANCE", title: "Doble Oportunidad", options: [
+              { id: "DC_1X", label: `${home.name} o Empate (1X)`, odd: +Math.max(1.12, 0.94 / (pHome + pDraw)).toFixed(2) },
+              { id: "DC_12", label: "Cualquiera Gana (12)", odd: +Math.max(1.18, 0.94 / (pHome + pAway)).toFixed(2) },
+              { id: "DC_X2", label: `Empate o ${away.name} (X2)`, odd: +Math.max(1.15, 0.94 / (pAway + pDraw)).toFixed(2) }
+            ]},
+            { key: "TOTALS", title: "Total de Goles", options: [
+              { id: "O15", label: "Más de 1.5 Goles", odd: 1.32 },
+              { id: "O25", label: "Más de 2.5 Goles", odd: 1.88 },
+              { id: "U25", label: "Menos de 2.5 Goles", odd: 1.92 },
+              { id: "O35", label: "Más de 3.5 Goles", odd: 3.10 }
+            ]},
+            { key: "FIRST_GOAL", title: "Primer Equipo en Anotar", options: [
+              { id: "FG_A", label: `${home.name} 1.º Gol`, odd: +Math.max(1.35, 0.92 / (pHome + 0.08)).toFixed(2) },
+              { id: "FG_B", label: `${away.name} 1.º Gol`, odd: +Math.max(1.45, 0.92 / (pAway + 0.08)).toFixed(2) },
+              { id: "FG_NONE", label: "Sin Goles (0-0)", odd: 8.50 }
+            ]},
+            { key: "BTTS", title: "Ambos Equipos Anotan", options: [
+              { id: "BTTS_Y", label: "Sí Anotan Ambos", odd: 1.78 },
+              { id: "BTTS_N", label: "No Anotan Ambos", odd: 2.02 }
+            ]},
+            { key: "CORNERS", title: "Líneas de Córners (Total)", options: [
+              { id: "COR_O35", label: "Más de 3.5 Córners", odd: 1.22 },
+              { id: "COR_O55", label: "Más de 5.5 Córners", odd: 1.55 },
+              { id: "COR_O75", label: "Más de 7.5 Córners", odd: 2.05 },
+              { id: "COR_U75", label: "Menos de 7.5 Córners", odd: 1.75 },
+              { id: "COR_O95", label: "Más de 9.5 Córners", odd: 3.10 }
+            ]},
+            { key: "CARDS", title: "Total de Tarjetas (Calibrado)", options: [
+              { id: "CRD_O15", label: "Más de 1.5 Tarjetas", odd: 1.35 },
+              { id: "CRD_O25", label: "Más de 2.5 Tarjetas", odd: 1.82 },
+              { id: "CRD_U25", label: "Menos de 2.5 Tarjetas", odd: 1.95 },
+              { id: "CRD_O35", label: "Más de 3.5 Tarjetas", odd: 2.65 },
+              { id: "CRD_O45", label: "Más de 4.5 Tarjetas", odd: 4.10 }
+            ]},
+            { key: "PENALTY", title: "¿Habrá Penal en el Partido?", options: [
+              { id: "PEN_Y", label: "Sí habrá Penal", odd: 2.95 },
+              { id: "PEN_N", label: "No habrá Penal", odd: 1.38 }
+            ]}
+          ]
+        };
+
+        document.getElementById("name-a").textContent = home.name;
+        document.getElementById("sub-a").textContent = `ATK ${home.atk} · DEF ${home.def}`;
+        document.getElementById("name-b").textContent = away.name;
+        document.getElementById("sub-b").textContent = `ATK ${away.atk} · DEF ${away.def}`;
+        document.getElementById("score-display").textContent = "0 - 0";
+        document.getElementById("clock-display").textContent = "00' · LISTO";
+        document.getElementById("stat-poss").textContent = "50% - 50%";
+        document.getElementById("stat-shots").textContent = "0 - 0";
+        document.getElementById("stat-corners").textContent = "0";
+        document.getElementById("stat-cards").textContent = "0";
+        initPitchPlayers();
+      }
+
+      if (currentSport === "ufc") {
+        const shuffled = [...UFC_FIGHTERS].sort(() => 0.5 - Math.random());
+        const fA = shuffled[0], fB = shuffled[1];
+        const rA = (fA.str + fA.grp) / 2, rB = (fB.str + fB.grp) / 2;
+        const pA = Math.min(0.74, Math.max(0.26, 0.50 + (rA - rB) * 0.02));
+        const pB = +(1 - pA).toFixed(2);
+
+        currentEvent = {
+          sport: "ufc", fA, fB, pA, pB,
+          markets: [
+            { key: "WINNER", title: "Ganador del Combate", options: [
+              { id: "FA", label: fA.name, odd: +(0.94 / pA).toFixed(2) },
+              { id: "FB", label: fB.name, odd: +(0.94 / pB).toFixed(2) }
+            ]},
+            { key: "METHOD", title: "Método de Victoria / Detención", options: [
+              { id: "KO", label: "KO / TKO", odd: 2.15 },
+              { id: "SUB", label: "Sumisión", odd: 3.40 },
+              { id: "DEC", label: "Decisión", odd: 2.35 },
+              { id: "DOC", label: "Parada Médica (Rara)", odd: 11.50 }
+            ]},
+            { key: "ROUNDS", title: "Total de Rounds", options: [
+              { id: "R_O15", label: "Más de 1.5 Rounds", odd: 1.48 },
+              { id: "R_U15", label: "Menos de 1.5 Rounds", odd: 2.55 },
+              { id: "R_O25", label: "Más de 2.5 Rounds", odd: 1.98 },
+              { id: "R_U25", label: "Menos de 2.5 Rounds", odd: 1.82 }
+            ]},
+            { key: "DISTANCE", title: "¿Llega a la Decisión?", options: [
+              { id: "DIST_Y", label: "Sí (3 Rounds)", odd: 2.35 },
+              { id: "DIST_N", label: "No (Finalización)", odd: 1.58 }
+            ]},
+            { key: "WIN_ROUND", title: "Round de Finalización", options: [
+              { id: "WR_1", label: "Termina en Round 1", odd: 3.80 },
+              { id: "WR_2", label: "Termina en Round 2", odd: 3.40 },
+              { id: "WR_3", label: "Termina en Round 3", odd: 4.20 },
+              { id: "WR_DEC", label: "Llega a Decisión", odd: 2.35 }
+            ]}
+          ]
+        };
+
+        document.getElementById("name-a").textContent = fA.name;
+        document.getElementById("sub-a").textContent = `${fA.style} · STR ${fA.str} / GRP ${fA.grp}`;
+        document.getElementById("name-b").textContent = fB.name;
+        document.getElementById("sub-b").textContent = `${fB.style} · STR ${fB.str} / GRP ${fB.grp}`;
+        document.getElementById("score-display").textContent = "R1 · 5:00";
+        document.getElementById("clock-display").textContent = "3 ROUNDS · LISTO";
+
+        document.getElementById("ufc-blood-layer").innerHTML = "";
+        document.getElementById("tag-a").textContent = fA.name.split(" ")[0].slice(0, 4).toUpperCase();
+        document.getElementById("tag-b").textContent = fB.name.split(" ")[0].slice(0, 4).toUpperCase();
+        document.getElementById("hud-label-a").textContent = fA.name.split(" ")[0].toUpperCase() + " HP";
+        document.getElementById("hud-label-b").textContent = fB.name.split(" ")[0].toUpperCase() + " HP";
+        document.getElementById("face-box-a").innerHTML = renderFighterFaceSvg(fA, 100);
+        document.getElementById("face-box-b").innerHTML = renderFighterFaceSvg(fB, 100);
+
+        const stA = document.getElementById("dmg-status-a"), stB = document.getElementById("dmg-status-b");
+        stA.textContent = "Estado: Intacto"; stA.classList.remove("bleeding");
+        stB.textContent = "Estado: Intacto"; stB.classList.remove("bleeding");
+        setUfcBars(100, 100, 100, 100);
+      }
+
+      if (currentSport === "horses") {
+        const horses = [...HORSES_POOL].sort(() => 0.5 - Math.random()).slice(0, 6).map((h, i) => ({ ...h, num: i + 1, pos: 0 }));
+        const totalPower = horses.reduce((acc, h) => acc + Math.pow(h.speed, 3), 0);
+        horses.forEach(h => { h.prob = Math.pow(h.speed, 3) / totalPower; h.odd = +(0.90 / h.prob).toFixed(2); });
+
+        // Duelo H2H entre caballo #1 y #2
+        const h1 = horses[0], h2 = horses[1];
+        const pH1 = h1.prob / (h1.prob + h2.prob);
+
+        currentEvent = {
+          sport: "horses", horses,
+          markets: [
+            { key: "WIN", title: "Ganador de la Carrera (1.º)", options: horses.map((h, i) => ({ id: `W_${i}`, label: `#${h.num} ${h.name}`, odd: h.odd })) },
+            { key: "PLACE", title: "Podio (Top 2)", options: horses.map((h, i) => ({ id: `P_${i}`, label: `#${h.num} ${h.name} (Top 2)`, odd: +Math.max(1.25, h.odd * 0.46).toFixed(2) })) },
+            { key: "SHOW", title: "Top 3 (Show)", options: horses.map((h, i) => ({ id: `S_${i}`, label: `#${h.num} ${h.name} (Top 3)`, odd: +Math.max(1.12, h.odd * 0.30).toFixed(2) })) },
+            { key: "H2H", title: `Duelo Cara a Cara (#1 vs #2)`, options: [
+              { id: "H2H_0", label: `#1 ${h1.name} vence a #2`, odd: +Math.max(1.18, 0.94 / pH1).toFixed(2) },
+              { id: "H2H_1", label: `#2 ${h2.name} vence a #1`, odd: +Math.max(1.18, 0.94 / (1 - pH1)).toFixed(2) }
+            ]},
+            { key: "PARITY", title: "Dorsal del Ganador (Par / Impar)", options: [
+              { id: "PAR_ODD", label: "Dorsal Impar (#1, #3, #5)", odd: 1.90 },
+              { id: "PAR_EVEN", label: "Dorsal Par (#2, #4, #6)", odd: 1.90 }
+            ]}
+          ]
+        };
+
+        document.getElementById("name-a").textContent = "Hipódromo Virtual";
+        document.getElementById("sub-a").textContent = "Distancia: 1,200m";
+        document.getElementById("name-b").textContent = "6 Competidores";
+        document.getElementById("sub-b").textContent = "Pista Seca";
+        document.getElementById("score-display").textContent = "0m / 1200m";
+        document.getElementById("clock-display").textContent = "EN PARTIDOR";
+        renderHorsesTrack(horses, false);
+      }
+
+      addLog("CABINA", "Transmisión lista. Arma tu boleto simple o combinado y dale a Iniciar.");
+      renderMarkets();
+    }
+
+    function renderMarkets() {
+      const container = document.getElementById("markets-container");
+      container.innerHTML = "";
+      currentEvent.markets.forEach(m => {
+        const group = document.createElement("div");
+        group.className = "market-group";
+        let btns = "";
+        m.options.forEach(opt => {
+          const isSel = selectedLegs.some(l => l.id === opt.id);
+          btns += `
+            <button class="odd-btn ${isSel ? "selected" : ""}" ${isRunning ? "disabled" : ""}
+              onclick="toggleLeg('${m.key}', '${m.title}', '${opt.id}', '${opt.label.replace(/'/g, "")}', ${opt.odd})">
+              <span class="odd-label">${opt.label}</span>
+              <span class="odd-val">${opt.odd.toFixed(2)}</span>
+            </button>`;
+        });
+        group.innerHTML = `<div class="market-title">${m.title}</div><div class="odds-row">${btns}</div>`;
+        container.appendChild(group);
+      });
+    }
+
+    function toggleLeg(groupKey, marketTitle, id, label, odd) {
+      if (isRunning) return;
+      const idx = selectedLegs.findIndex(l => l.id === id);
+      if (idx >= 0) selectedLegs.splice(idx, 1);
+      else {
+        selectedLegs = selectedLegs.filter(l => l.groupKey !== groupKey);
+        selectedLegs.push({ groupKey, marketTitle, id, label, odd, status: "" });
+      }
+      renderMarkets();
+      renderBetslip();
+    }
+
+    function removeLeg(id) {
+      if (isRunning) return;
+      selectedLegs = selectedLegs.filter(l => l.id !== id);
+      renderMarkets();
+      renderBetslip();
+    }
+
+    function getCombinedOdd() { return selectedLegs.reduce((acc, l) => acc * l.odd, 1); }
+
+    function renderBetslip() {
+      const empty = document.getElementById("ticket-empty");
+      const list = document.getElementById("legs-list");
+      const summary = document.getElementById("ticket-summary");
+      const badge = document.getElementById("parlay-badge");
+
+      if (selectedLegs.length === 0) {
+        empty.classList.remove("hidden"); summary.classList.add("hidden"); list.innerHTML = ""; badge.textContent = "VACÍO";
+        return;
+      }
+      empty.classList.add("hidden"); summary.classList.remove("hidden");
+      badge.textContent = selectedLegs.length > 1 ? `COMBINADA (${selectedLegs.length})` : "SIMPLE";
+
+      list.innerHTML = selectedLegs.map(l => `
+        <div class="leg-item ${l.status}">
+          <div><span class="leg-mkt">${l.marketTitle}</span><span class="leg-lbl">${l.label}</span></div>
+          <div class="leg-right"><span>${l.odd.toFixed(2)}</span>${!isRunning ? `<button class="btn-remove" onclick="removeLeg('${l.id}')">×</button>` : ""}</div>
+        </div>`).join("");
+
+      document.getElementById("total-odd").textContent = getCombinedOdd().toFixed(2);
+      updatePotentialReturn();
+    }
+
+    function updatePotentialReturn() {
+      if (selectedLegs.length === 0) return;
+      const stake = parseFloat(document.getElementById("stake-input").value) || 0;
+      document.getElementById("ticket-payout").textContent = `$${(stake * getCombinedOdd()).toFixed(2)}`;
+    }
+
+    function addLog(time, text, type = "") {
+      const feed = document.getElementById("commentary-log");
+      const line = document.createElement("div");
+      line.className = `log-line ${type}`;
+      line.innerHTML = `<span class="log-time">[${time}]</span>${text}`;
+      feed.prepend(line);
+    }
+    function clearLog() { document.getElementById("commentary-log").innerHTML = ""; }
+
+    function initPitchPlayers() {
+      const container = document.getElementById("pitch-players");
+      let html = `<div class="player-jersey gk" style="left:5%;top:50%;">1</div><div class="player-jersey gk" style="left:95%;top:50%;">1</div>`;
+      const nums = [4, 8, 10, 7, 9];
+      for (let i = 0; i < 5; i++) {
+        html += `<div class="player-jersey home" id="ph-${i}" style="left:${22 + i*9}%;top:${22 + i*14}%;">${nums[i]}</div>`;
+        html += `<div class="player-jersey away" id="pa-${i}" style="left:${78 - i*9}%;top:${22 + i*14}%;">${nums[i]}</div>`;
+      }
+      container.innerHTML = html;
+      document.getElementById("football-ball").style.left = "50%";
+      document.getElementById("football-ball").style.top = "50%";
+    }
+
+    function movePitchPlayers(ballX) {
+      for (let i = 0; i < 5; i++) {
+        const ph = document.getElementById(`ph-${i}`), pa = document.getElementById(`pa-${i}`);
+        if (ph && pa) {
+          ph.style.left = `${Math.min(88, Math.max(12, ballX - 18 + Math.random() * 24))}%`;
+          ph.style.top = `${15 + Math.random() * 70}%`;
+          pa.style.left = `${Math.min(88, Math.max(12, ballX - 6 + Math.random() * 24))}%`;
+          pa.style.top = `${15 + Math.random() * 70}%`;
+        }
+      }
+    }
+
+    function flashPitchBanner(title, sub, color = "var(--green)") {
+      const b = document.getElementById("goal-banner"), h = document.getElementById("goal-banner-title");
+      h.textContent = title; h.style.color = color;
+      document.getElementById("goal-banner-sub").textContent = sub;
+      b.classList.remove("hidden");
+      setTimeout(() => b.classList.add("hidden"), 2100);
+    }
+
+    function startSimulation() {
+      if (isRunning) return;
+      let stake = 0;
+      if (selectedLegs.length > 0) {
+        stake = parseFloat(document.getElementById("stake-input").value) || 0;
+        if (stake <= 0 || stake > balance) { addLog("ERROR", "Saldo insuficiente o monto inválido.", "danger"); return; }
+        updateBalance(-stake);
+      }
+      isRunning = true;
+      document.getElementById("btn-start-sim").disabled = true;
+      document.getElementById("btn-new-event").disabled = true;
+      document.getElementById("post-event-bar").classList.add("hidden");
+      document.getElementById("ufc-finish-overlay").classList.add("hidden");
+      renderMarkets(); renderBetslip(); clearLog();
+
+      if (currentEvent.sport === "football") runFootballSim(stake);
+      if (currentEvent.sport === "ufc") runUfcSim(stake);
+      if (currentEvent.sport === "horses") runHorsesSim(stake);
+    }
+
+    // =========================================================================
+    // FÚTBOL CALIBRADO (TARJETAS Y PENALES REALISTAS)
+    // =========================================================================
+    function runFootballSim(stake) {
+      let min = 0, goalsA = 0, goalsB = 0, shotsA = 0, shotsB = 0, corners = 0, cards = 0, possA = 1, possB = 1;
+      let firstScorer = "NONE", hadPenalty = false;
+      const { home, away, pHome, pAway } = currentEvent;
+      addLog("00'", `¡ARRANCA EL PARTIDO! ${home.name} y ${away.name} ya se miden sobre el césped.`);
+
+      simTimer = setInterval(() => {
+        min += 2;
+        document.getElementById("clock-display").textContent = `EN VIVO · ${min}'`;
+        if (min === 46) addLog("45'", `¡FINAL DEL PRIMER TIEMPO! Marcador parcial: ${home.name} ${goalsA} - ${goalsB} ${away.name}.`, "warn");
+
+        const isHomeAttack = Math.random() < (pHome / (pHome + pAway));
+        if (isHomeAttack) possA++; else possB++;
+        const pPct = Math.round((possA / (possA + possB)) * 100);
+        document.getElementById("stat-poss").textContent = `${pPct}% - ${100 - pPct}%`;
+
+        const ball = document.getElementById("football-ball");
+        const ballX = isHomeAttack ? (58 + Math.random() * 34) : (8 + Math.random() * 34);
+        ball.style.left = `${ballX}%`; ball.style.top = `${18 + Math.random() * 64}%`;
+        movePitchPlayers(ballX);
+
+        const attTeam = isHomeAttack ? home.name : away.name;
+        const r = Math.random();
+
+        // Penal (~1.1% por tick -> ~0.5 por partido)
+        if (r < 0.011) {
+          hadPenalty = true;
+          if (Math.random() < 0.5) cards++;
+          ball.style.left = isHomeAttack ? "89%" : "11%"; ball.style.top = "52%";
+          const scoredPen = Math.random() < 0.76;
+          if (scoredPen) {
+            if (isHomeAttack) { goalsA++; shotsA++; if (firstScorer === "NONE") firstScorer = "A"; }
+            else { goalsB++; shotsB++; if (firstScorer === "NONE") firstScorer = "B"; }
+            flashPitchBanner(`¡PENAL ANOTADO · ${attTeam.toUpperCase()}!`, `Cobro potente y gol (${goalsA} - ${goalsB})`, "var(--green)");
+            addLog(`${min}'`, `¡PENAL Y GOL DE ${attTeam.toUpperCase()}! Engañó al arquero y puso el ${goalsA}-${goalsB}.`, "highlight");
+            document.getElementById("score-display").textContent = `${goalsA} - ${goalsB}`;
+          } else {
+            if (isHomeAttack) shotsA++; else shotsB++;
+            flashPitchBanner("¡PENAL ATAJADO!", `El arquero adivina el lado y salva a su equipo`, "var(--amber)");
+            addLog(`${min}'`, `¡FALLA EL PENAL ${attTeam}! Gran reacción del guardameta que mantiene el ${goalsA}-${goalsB}.`, "warn");
+          }
+        }
+        // Tiro libre (~4.5% por tick -> ~2 por partido)
+        else if (r < 0.056) {
+          ball.style.left = isHomeAttack ? "80%" : "20%"; ball.style.top = "56%";
+          const scoredFk = Math.random() < 0.22;
+          if (scoredFk) {
+            if (isHomeAttack) { goalsA++; shotsA++; if (firstScorer === "NONE") firstScorer = "A"; }
+            else { goalsB++; shotsB++; if (firstScorer === "NONE") firstScorer = "B"; }
+            flashPitchBanner(`¡GOLAZO DE TIRO LIBRE!`, `${attTeam} la clavó por encima de la barrera (${goalsA} - ${goalsB})`, "var(--green)");
+            addLog(`${min}'`, `¡OBRA DE ARTE DE TIRO LIBRE DE ${attTeam.toUpperCase()}! Balón directo a la escuadra (${goalsA}-${goalsB}).`, "highlight");
+            document.getElementById("score-display").textContent = `${goalsA} - ${goalsB}`;
+          } else {
+            if (isHomeAttack) shotsA++; else shotsB++;
+            flashPitchBanner("TIRO LIBRE PELIGROSO", `${attTeam} remata al arco y pasa rozando el palo`, "#3b82f6");
+            addLog(`${min}'`, `Tiro libre peligroso de ${attTeam}: el disparo pasa cerca del travesaño.`);
+          }
+        }
+        // Gol en jugada (~4.5% por tick -> ~2 por partido)
+        else if (r < 0.101) {
+          if (isHomeAttack) { goalsA++; shotsA++; if (firstScorer === "NONE") firstScorer = "A"; ball.style.left = "97%"; }
+          else { goalsB++; shotsB++; if (firstScorer === "NONE") firstScorer = "B"; ball.style.left = "3%"; }
+          flashPitchBanner(`¡GOOOL DE ${attTeam.toUpperCase()}!`, `Minuto ${min}' · Marcador ${goalsA} - ${goalsB}`, "var(--green)");
+          addLog(`${min}'`, `¡GOOOL DE ${attTeam.toUpperCase()}! Gran combinación colectiva que termina en el fondo de la red (${goalsA}-${goalsB}).`, "highlight");
+          document.getElementById("score-display").textContent = `${goalsA} - ${goalsB}`;
+        }
+        // Córner (~15% por tick -> ~6.8 por partido)
+        else if (r < 0.251) {
+          corners++;
+          ball.style.left = isHomeAttack ? "96%" : "4%"; ball.style.top = "8%";
+          flashPitchBanner("TIRO DE ESQUINA", `Córner para ${attTeam} · Total córners: ${corners}`, "var(--amber)");
+          addLog(`${min}'`, `Córner favorable a ${attTeam}: se prepara el centro al área rival (Total córners: ${corners}).`, "warn");
+        }
+        // Tarjeta (~6.5% por tick -> ~2.9 tarjetas promedio por partido)
+        else if (r < 0.316) {
+          cards++;
+          const isRed = Math.random() < 0.08;
+          flashPitchBanner(isRed ? "TARJETA ROJA" : "TARJETA AMARILLA", `Sanción para ${attTeam} · Total tarjetas: ${cards}`, isRed ? "#ef4444" : "#f59e0b");
+          addLog(`${min}'`, `${isRed ? "¡EXPULSIÓN! Tarjeta roja" : "Tarjeta amarilla"} para ${attTeam} por entrada fuerte (Total tarjetas: ${cards}).`, isRed ? "danger" : "warn");
+        }
+        // Remate / llegada
+        else if (r < 0.58) {
+          if (isHomeAttack) shotsA++; else shotsB++;
+          addLog(`${min}'`, `¡Llegada clara de ${attTeam}! Disparo desde media distancia que exige buena respuesta defensiva.`);
+        }
+        // Posesión y construcción
+        else {
+          addLog(`${min}'`, `${attTeam} elabora en corto, cambia de frente y busca abrir la última línea defensiva.`);
+        }
+
+        document.getElementById("stat-shots").textContent = `${shotsA} - ${shotsB}`;
+        document.getElementById("stat-corners").textContent = `${corners}`;
+        document.getElementById("stat-cards").textContent = `${cards}`;
+
+        if (min >= 90) {
+          clearInterval(simTimer);
+          document.getElementById("clock-display").textContent = "FINALIZADO (90')";
+          addLog("90'", `¡PITAZO FINAL! ${home.name} ${goalsA} - ${goalsB} ${away.name} · Córners: ${corners} · Tarjetas: ${cards}.`, "highlight");
+          evaluateLegs(stake, (id) => {
+            const tg = goalsA + goalsB;
+            if (id === "1") return goalsA > goalsB;
+            if (id === "X") return goalsA === goalsB;
+            if (id === "2") return goalsB > goalsA;
+            if (id === "DC_1X") return goalsA >= goalsB;
+            if (id === "DC_12") return goalsA !== goalsB;
+            if (id === "DC_X2") return goalsB >= goalsA;
+            if (id === "O15") return tg > 1.5;
+            if (id === "O25") return tg > 2.5;
+            if (id === "U25") return tg < 2.5;
+            if (id === "O35") return tg > 3.5;
+            if (id === "FG_A") return firstScorer === "A";
+            if (id === "FG_B") return firstScorer === "B";
+            if (id === "FG_NONE") return firstScorer === "NONE";
+            if (id === "BTTS_Y") return goalsA > 0 && goalsB > 0;
+            if (id === "BTTS_N") return goalsA === 0 || goalsB === 0;
+            if (id === "COR_O35") return corners > 3.5;
+            if (id === "COR_O55") return corners > 5.5;
+            if (id === "COR_O75") return corners > 7.5;
+            if (id === "COR_U75") return corners < 7.5;
+            if (id === "COR_O95") return corners > 9.5;
+            if (id === "CRD_O15") return cards > 1.5;
+            if (id === "CRD_O25") return cards > 2.5;
+            if (id === "CRD_U25") return cards < 2.5;
+            if (id === "CRD_O35") return cards > 3.5;
+            if (id === "CRD_O45") return cards > 4.5;
+            if (id === "PEN_Y") return hadPenalty;
+            if (id === "PEN_N") return !hadPenalty;
+            return false;
+          });
+        }
+      }, 2400 / speedMultiplier);
+    }
+
+    function setUfcBars(hpA, staA, hpB, staB) {
+      document.getElementById("hp-a-bar").style.width = `${Math.max(0, hpA)}%`;
+      document.getElementById("hp-a-bar").classList.toggle("low", hpA < 30);
+      document.getElementById("hp-a-val").textContent = `${Math.max(0, Math.round(hpA))}%`;
+      document.getElementById("sta-a-bar").style.width = `${Math.max(0, staA)}%`;
+      document.getElementById("sta-a-val").textContent = `${Math.max(0, Math.round(staA))}%`;
+
+      document.getElementById("hp-b-bar").style.width = `${Math.max(0, hpB)}%`;
+      document.getElementById("hp-b-bar").classList.toggle("low", hpB < 30);
+      document.getElementById("hp-b-val").textContent = `${Math.max(0, Math.round(hpB))}%`;
+      document.getElementById("sta-b-bar").style.width = `${Math.max(0, staB)}%`;
+      document.getElementById("sta-b-val").textContent = `${Math.max(0, Math.round(staB))}%`;
+    }
+
+    function applyFighterDamageVisual(side, fighterObj, hpAfter, dmg, xPct, yPct) {
+      const tok = document.getElementById(side === "A" ? "ufc-tok-a" : "ufc-tok-b");
+      const faceBox = document.getElementById(side === "A" ? "face-box-a" : "face-box-b");
+      const statusEl = document.getElementById(side === "A" ? "dmg-status-a" : "dmg-status-b");
+      const bloodLayer = document.getElementById("ufc-blood-layer");
+
+      tok.classList.remove("hit-shake"); faceBox.classList.remove("face-hit");
+      void tok.offsetWidth;
+      tok.classList.add("hit-shake"); faceBox.classList.add("face-hit");
+
+      faceBox.innerHTML = renderFighterFaceSvg(fighterObj, Math.max(0, hpAfter));
+
+      if (dmg >= 14 || hpAfter < 65) {
+        const drop = document.createElement("div");
+        drop.className = "blood-drop";
+        drop.style.left = `${Math.min(82, Math.max(18, xPct + (Math.random() * 14 - 7)))}%`;
+        drop.style.top = `${Math.min(82, Math.max(18, yPct + (Math.random() * 14 - 7)))}%`;
+        bloodLayer.appendChild(drop);
+      }
+
+      if (hpAfter <= 0) { statusEl.textContent = "Estado: DETENIDO"; statusEl.classList.add("bleeding"); }
+      else if (hpAfter < 35) { statusEl.textContent = "Estado: Sangrado severo / Corte"; statusEl.classList.add("bleeding"); }
+      else if (hpAfter < 70) { statusEl.textContent = "Estado: Corte en ceja / Hinchazón"; statusEl.classList.add("bleeding"); }
+      else if (dmg >= 14) { statusEl.textContent = "Estado: Impacto fuerte recibido"; }
+    }
+
+    function showUfcFinishAnimation(method, winnerName, detailText) {
+      const ov = document.getElementById("ufc-finish-overlay");
+      const title = document.getElementById("ufc-finish-title");
+      const sub = document.getElementById("ufc-finish-sub");
+      const icon = document.getElementById("ufc-finish-icon");
+
+      if (method === "SUB") {
+        document.getElementById("ufc-tok-a").classList.add("sub-lock");
+        document.getElementById("ufc-tok-b").classList.add("sub-lock");
+        title.textContent = "SUMISIÓN / TAP OUT";
+        title.style.color = "#ef4444";
+        icon.innerHTML = `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>`;
+      } else if (method === "DOC") {
+        title.textContent = "PARADA MÉDICA";
+        title.style.color = "#f59e0b";
+        icon.innerHTML = `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.4"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>`;
+      } else if (method === "KO") {
+        title.textContent = "KO / TKO";
+        title.style.color = "#10b981";
+        icon.innerHTML = `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.4"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`;
+      } else {
+        title.textContent = "DECISIÓN DE JUECES";
+        title.style.color = "#3b82f6";
+        icon.innerHTML = `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.4"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
+      }
+
+      sub.textContent = `${winnerName} · ${detailText}`;
+      ov.classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // UFC CALIBRADO (PARADA MÉDICA RARA ~8% SOLO CON CORTE SEVERO)
+    // =========================================================================
+    function runUfcSim(stake) {
+      let round = 1, sec = 300, hpA = 100, staA = 100, hpB = 100, staB = 100;
+      const { fA, fB, pA } = currentEvent;
+      addLog("R1", `¡COMIENZA EL COMBATE! ${fA.name} y ${fB.name} se miden en el centro del octágono.`);
+
+      const strikePhrases = [
+        (a, d) => `${a} conecta una combinación limpia de derecha al rostro de ${d} y retrocede con orden.`,
+        (a, d) => `¡Intercambio duro! ${a} suelta un gancho al cuerpo y una patada circular sobre ${d}.`,
+        (a, d) => `${a} presiona contra la reja y castiga con golpes cortos mientras ${d} busca salir.`
+      ];
+      const grapplePhrases = [
+        (a, d) => `${a} cambia de nivel, asegura el derribo y lleva a ${d} contra la lona.`,
+        (a, d) => `Trabajo de control en el suelo de ${a}, buscando posición dominante sobre ${d}.`
+      ];
+
+      simTimer = setInterval(() => {
+        sec -= 25;
+        const m = Math.floor(sec / 60), s = String(sec % 60).padStart(2, "0");
+        document.getElementById("score-display").textContent = `R${round} · ${m}:${s}`;
+        document.getElementById("clock-display").textContent = `ROUND ${round} DE 3`;
+
+        const cx = 32 + Math.random() * 36, cy = 32 + Math.random() * 36;
+        document.getElementById("ufc-tok-a").style.left = `${cx - 8}%`; document.getElementById("ufc-tok-a").style.top = `${cy}%`;
+        document.getElementById("ufc-tok-b").style.left = `${cx + 8}%`; document.getElementById("ufc-tok-b").style.top = `${cy}%`;
+
+        const aHits = Math.random() < pA;
+        const att = aHits ? fA : fB, def = aHits ? fB : fA;
+        const dmg = 5 + Math.random() * 11;
+        staA = Math.max(12, staA - (2 + Math.random() * 2.5)); staB = Math.max(12, staB - (2 + Math.random() * 2.5));
+
+        if (aHits) { hpB -= dmg; applyFighterDamageVisual("B", fB, hpB, dmg, cx + 8, cy); }
+        else { hpA -= dmg; applyFighterDamageVisual("A", fA, hpA, dmg, cx - 8, cy); }
+
+        const useGrapple = att.grp > att.str && Math.random() < 0.55;
+        addLog(`R${round} ${m}:${s}`, useGrapple ? pick(grapplePhrases)(att.name, def.name) : pick(strikePhrases)(att.name, def.name), dmg > 13 ? "warn" : "");
+        setUfcBars(hpA, staA, hpB, staB);
+
+        const elapsedRounds = (round - 1) + ((300 - sec) / 300);
+
+        // Parada médica ahora muy rara: solo si un peleador está <= 14 HP tras golpe fuerte y < 8% prob
+        const doctorStop = ((hpA > 0 && hpA <= 14) || (hpB > 0 && hpB <= 14)) && dmg >= 14 && Math.random() < 0.08;
+        if (hpA <= 0 || hpB <= 0 || doctorStop) {
+          clearInterval(simTimer);
+          const winnerId = hpB <= hpA ? "FA" : "FB";
+          const winner = winnerId === "FA" ? fA : fB;
+          let method = "KO";
+          if (doctorStop) method = "DOC";
+          else if (winner.grp > winner.str && Math.random() < 0.55) method = "SUB";
+
+          document.getElementById("clock-display").textContent = "FINALIZADO";
+          const detail = method === "DOC" ? `Parada médica en Round ${round}` : (method === "SUB" ? `Sumisión en Round ${round}` : `KO/TKO en Round ${round}`);
+          addLog("FIN", `¡${winner.name} se lleva la victoria por ${detail}!`, "highlight");
+          showUfcFinishAnimation(method, winner.name, detail);
+
+          evaluateLegs(stake, (id) =>
+            id === winnerId || id === method || id === "DIST_N" ||
+            (id === "R_O15" && elapsedRounds > 1.5) || (id === "R_U15" && elapsedRounds < 1.5) ||
+            (id === "R_O25" && elapsedRounds > 2.5) || (id === "R_U25" && elapsedRounds < 2.5) ||
+            id === `WR_${round}`
+          );
+          return;
+        }
+
+        if (sec <= 0) {
+          if (round < 3) {
+            round++; sec = 300; staA = Math.min(100, staA + 12); staB = Math.min(100, staB + 12);
+            addLog(`R${round}`, `Suena la campana del Round ${round}. Ambos vuelven al centro del octágono.`, "warn");
+          } else {
+            clearInterval(simTimer);
+            const winnerId = hpA >= hpB ? "FA" : "FB", winner = hpA >= hpB ? fA : fB;
+            document.getElementById("clock-display").textContent = "DECISIÓN";
+            addLog("FIN", `¡FIN DE LOS 3 ROUNDS! Victoria por Decisión para ${winner.name}.`, "highlight");
+            showUfcFinishAnimation("DEC", winner.name, "Decisión tras 3 rounds");
+            evaluateLegs(stake, (id) => id === winnerId || id === "DEC" || id === "DIST_Y" || id === "R_O15" || id === "R_O25" || id === "WR_DEC");
+          }
+        }
+      }, 2350 / speedMultiplier);
+    }
+
+    function renderHorsesTrack(horses, galloping = false) {
+      const headerHtml = `
+        <div class="track-markers">
+          <span>EJEMPLAR</span>
+          <div class="markers-bar"><span>PARTIDA</span><span>400m</span><span>800m</span><span>1000m</span><span>META</span></div>
+          <span style="text-align:right;">AVANCE</span>
+        </div>`;
+      const lanesHtml = horses.map(h => `
+        <div class="horse-lane">
+          <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">#${h.num} ${h.name}</span>
+          <div class="lane-rail">
+            <div class="horse-runner ${galloping ? "galloping" : ""}" style="left:${Math.min(86, h.pos * 0.86)}%;">
+              ${renderHorseRunnerSvg(h.color, h.num)}
+            </div>
+          </div>
+          <span style="text-align:right;color:var(--text-muted);">${Math.round(h.pos)}%</span>
+        </div>`).join("");
+      document.getElementById("visual-horses").innerHTML = headerHtml + lanesHtml;
+    }
+
+    function runHorsesSim(stake) {
+      const horses = currentEvent.horses;
+      addLog("SALIDA", "¡SE ABREN LAS PARTIDORAS! Salen los 6 ejemplares en busca de la meta.");
+
+      simTimer = setInterval(() => {
+        horses.forEach(h => { h.pos = Math.min(100, h.pos + (h.speed / 84) * (2.8 + Math.random() * 4.0)); });
+        const sorted = [...horses].sort((a, b) => b.pos - a.pos);
+        const leader = sorted[0], second = sorted[1], third = sorted[2], dist = Math.round(leader.pos * 12);
+        document.getElementById("score-display").textContent = `${dist}m / 1200m`;
+        document.getElementById("clock-display").textContent = `PUNTA: #${leader.num} ${leader.name}`;
+        renderHorsesTrack(horses, true);
+
+        if (leader.pos >= 75 && leader.pos < 100) addLog(`${dist}m`, `¡ÚLTIMOS METROS! #${leader.num} ${leader.name} intenta aguantar el ataque de #${second.num} ${second.name}.`, "warn");
+        else addLog(`${dist}m`, `#${leader.num} ${leader.name} marca el paso al frente; #${second.num} ${second.name} y #${third.num} ${third.name} acechan detrás.`);
+
+        if (leader.pos >= 100) {
+          clearInterval(simTimer);
+          document.getElementById("clock-display").textContent = "META";
+          renderHorsesTrack(horses, false);
+          addLog("META", `¡CRUZAN EL DISCO! 1.º #${sorted[0].num} ${sorted[0].name} · 2.º #${sorted[1].num} ${sorted[1].name} · 3.º #${sorted[2].num} ${sorted[2].name}.`, "highlight");
+          const idx1 = horses.indexOf(sorted[0]), idx2 = horses.indexOf(sorted[1]), idx3 = horses.indexOf(sorted[2]);
+          const h0Pos = sorted.indexOf(horses[0]), h1Pos = sorted.indexOf(horses[1]);
+          evaluateLegs(stake, (id) =>
+            id === `W_${idx1}` ||
+            id === `P_${idx1}` || id === `P_${idx2}` ||
+            id === `S_${idx1}` || id === `S_${idx2}` || id === `S_${idx3}` ||
+            (id === "H2H_0" && h0Pos < h1Pos) || (id === "H2H_1" && h1Pos < h0Pos) ||
+            (id === "PAR_ODD" && sorted[0].num % 2 === 1) || (id === "PAR_EVEN" && sorted[0].num % 2 === 0)
+          );
+        }
+      }, 1900 / speedMultiplier);
+    }
+
+    function evaluateLegs(stake, checkFn) {
+      isRunning = false;
+      document.getElementById("btn-start-sim").disabled = false;
+      document.getElementById("btn-new-event").disabled = false;
+
+      let msg = "Simulación completada sin apuesta activa.";
+      if (selectedLegs.length > 0 && stake > 0) {
+        let allWon = true;
+        selectedLegs.forEach(leg => {
+          const ok = checkFn(leg.id);
+          leg.status = ok ? "win" : "lose";
+          if (!ok) allWon = false;
+        });
+
+        const finalPayout = allWon ? +(stake * getCombinedOdd()).toFixed(2) : 0;
+        if (allWon) {
+          updateBalance(finalPayout);
+          msg = `¡BOLETO GANADO! Retorno acreditado: +$${finalPayout.toFixed(2)}`;
+          addLog("TICKET", msg, "highlight");
+        } else {
+          msg = `Boleto perdido (-$${stake.toFixed(2)}).`;
+          addLog("TICKET", msg, "danger");
+        }
+
+        if (typeof CalibrateHistory !== "undefined") {
+          CalibrateHistory.add({
+            module: "VIRTUALES",
+            title: `${currentEvent.sport.toUpperCase()}: ${selectedLegs.map(l => l.label).join(" + ")}`,
+            stake,
+            odd: getCombinedOdd(),
+            payout: finalPayout
+          });
+        }
+        renderBetslip();
+      }
+
+      document.getElementById("post-event-msg").textContent = msg;
+      document.getElementById("post-event-bar").classList.remove("hidden");
+      renderMarkets();
+    }
+
+    updateBalance(0);
+    generateNewEvent();
+    lucide.createIcons();
+  </script>
+</body>
+</html>

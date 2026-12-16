@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CALIBRATE // Mesa de Poker 6-Max</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --bg-main: #090b0f;
+      --bg-panel: rgba(17, 21, 28, 0.72);
+      --bg-card: rgba(22, 27, 36, 0.82);
+      --border: rgba(255, 255, 255, 0.12);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #3b82f6;
+      --accent-dim: rgba(59, 130, 246, 0.2);
+      --green: #10b981;
+      --green-dim: rgba(16, 185, 129, 0.18);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.18);
+      --amber: #f59e0b;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    @keyframes dealCard {
+      0% { opacity: 0; transform: translateY(-16px) scale(0.86) rotate(-5deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+    }
+
+    .hidden { display: none !important; }
+
+    /* Barra del ecosistema */
+    .ecosystem-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 8px 12px; margin-bottom: 1.2rem;
+      border-radius: 999px; flex-wrap: wrap;
+    }
+    .ecosystem-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .eco-link {
+      display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px;
+      border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+      text-decoration: none; color: rgba(241, 245, 249, 0.72);
+      border: 1px solid transparent; transition: all 0.2s ease;
+    }
+    .eco-link svg { width: 15px; height: 15px; }
+    .eco-link:hover { color: #fff; background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.14); }
+    .eco-link.active { color: #fff; background: rgba(59, 130, 246, 0.22); border-color: rgba(59, 130, 246, 0.5); }
+    .eco-badge { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(241,245,249,0.45); padding-right: 8px; }
+
+    /* Layout Principal */
+    .pk-grid { display: grid; grid-template-columns: 1fr 330px; gap: 20px; align-items: start; }
+    @media (max-width: 1020px) { .pk-grid { grid-template-columns: 1fr; } }
+
+    /* Mesa Ovalada 6-Max */
+    .table-arena {
+      position: relative; width: 100%; min-height: 520px;
+      background: radial-gradient(ellipse at center, #12382d 0%, #091c17 72%, #06110e 100%);
+      border: 6px solid rgba(255, 255, 255, 0.12); border-radius: 210px;
+      box-shadow: inset 0 0 55px rgba(0, 0, 0, 0.75), 0 18px 40px rgba(0, 0, 0, 0.5);
+      padding: 24px; display: flex; flex-direction: column;
+      justify-content: space-between; align-items: center; margin-bottom: 18px;
+    }
+    @media (max-width: 720px) { .table-arena { border-radius: 28px; min-height: 580px; padding: 16px; } }
+
+    .seats-top, .seats-bottom {
+      display: flex; justify-content: space-around; width: 100%; gap: 10px; flex-wrap: wrap; z-index: 4;
+    }
+
+    .seat-box {
+      background: rgba(11, 15, 23, 0.88); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
+      min-width: 155px; text-align: center; position: relative; transition: all 0.2s ease;
+    }
+    .seat-box.active-turn { border-color: var(--amber); box-shadow: 0 0 20px rgba(245, 158, 11, 0.35); transform: translateY(-2px); }
+    .seat-box.folded { opacity: 0.42; }
+    .seat-box.winner { border-color: var(--green); box-shadow: 0 0 24px rgba(16, 185, 129, 0.45); }
+
+    .seat-header { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 0.72rem; margin-bottom: 4px; }
+    .seat-name { font-weight: 700; color: var(--text-primary); }
+    .seat-hud { font-size: 0.62rem; color: var(--text-muted); background: rgba(255,255,255,0.06); padding: 1px 6px; border-radius: 4px; }
+    .seat-stack { font-family: var(--font-mono); font-size: 0.82rem; color: var(--green); font-weight: 700; }
+    .seat-action-tag {
+      position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
+      font-family: var(--font-mono); font-size: 0.64rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 99px; background: var(--accent); color: #fff; white-space: nowrap;
+    }
+    .dealer-btn {
+      position: absolute; top: -8px; right: -8px; width: 20px; height: 20px;
+      border-radius: 50%; background: #f8fafc; color: #090b0f; font-family: var(--font-mono);
+      font-size: 0.68rem; font-weight: 700; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    }
+
+    .cards-mini-row { display: flex; gap: 5px; justify-content: center; margin: 6px 0; }
+    .p-card {
+      width: 44px; height: 62px; background: #f8fafc; color: #0f172a;
+      border-radius: 5px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; font-family: var(--font-mono);
+      font-weight: 700; font-size: 0.92rem; box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+      animation: dealCard 0.25s ease;
+    }
+    .p-card.sm { width: 32px; height: 44px; font-size: 0.74rem; }
+    .p-card.red { color: #dc2626; }
+    .p-card.back {
+      background: repeating-linear-gradient(45deg, #1e293b, #1e293b 5px, #0f172a 5px, #0f172a 10px);
+      border: 1px solid #475569; color: transparent;
+    }
+    .p-card.empty { background: rgba(255,255,255,0.04); border: 1px dashed rgba(255,255,255,0.18); color: transparent; box-shadow: none; animation: none; }
+
+    .table-center { display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 3; margin: 12px 0; }
+    .pot-pill {
+      background: rgba(9, 11, 15, 0.85); border: 1px solid rgba(245, 158, 11, 0.45);
+      padding: 5px 16px; border-radius: 99px; font-family: var(--font-mono);
+      font-size: 0.88rem; font-weight: 700; color: var(--amber);
+    }
+    .board-row { display: flex; gap: 8px; justify-content: center; }
+    .hand-rank-badge {
+      font-family: var(--font-mono); font-size: 0.74rem; color: var(--green);
+      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 3px 12px; border-radius: 99px;
+    }
+
+    .controls-bar {
+      background: var(--bg-panel); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 16px; padding: 16px 20px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .action-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-pk {
+      padding: 11px 20px; border-radius: 99px; font-family: var(--font-mono);
+      font-size: 0.8rem; font-weight: 700; border: none; cursor: pointer; transition: opacity 0.15s;
+    }
+    .btn-pk:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-fold { background: var(--red-dim); color: var(--red); border: 1px solid rgba(239,68,68,0.4); }
+    .btn-call { background: var(--accent); color: #fff; }
+    .btn-raise { background: var(--green); color: #090b0f; }
+
+    .raise-controls { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 0.8rem; }
+    .raise-controls input[type="range"] { width: 120px; accent-color: var(--green); }
+
+    .sidebar-panel {
+      background: var(--bg-panel); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+      position: sticky; top: 84px;
+    }
+    .log-feed {
+      background: rgba(9, 11, 15, 0.75); border: 1px solid var(--border); border-radius: 10px;
+      height: 240px; overflow-y: auto; padding: 12px; display: flex; flex-direction: column;
+      gap: 7px; font-family: var(--font-mono); font-size: 0.75rem; margin-top: 12px;
+    }
+    .log-entry { color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,0.04); padding-bottom: 5px; }
+    .log-entry.win { color: var(--green); font-weight: 700; }
+    .log-entry.street { color: var(--amber); font-weight: 700; }
+    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); padding: 7px 14px; border-radius: 99px; font-family: var(--font-mono); font-size: 0.74rem; cursor: pointer; }
+    .btn-ghost:hover { border-color: var(--accent); color: #fff; }
+
+    .coach-box {
+      margin-top: 14px;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.78rem;
+      line-height: 1.55;
+    }
+    .coach-title {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 0.72rem;
+      margin-bottom: 6px;
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <header class="topbar glass">
+    <div class="brand">
+      <div class="brand-icon"><i data-lucide="spade"></i></div>
+      <div>
+        <span class="brand-title">CALIBRATE</span>
+        <span class="brand-tag">CASH 6-MAX ($1/$2)</span>
+      </div>
+    </div>
+
+    <div class="wallet-panel">
+      <div class="stat">
+        <span class="stat-label">BANKROLL</span>
+        <span class="stat-value" id="ui-balance">$1,000.00</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="ecosystem-bar glass">
+      <div class="ecosystem-links">
+        <a href="index.html" class="eco-link"><i data-lucide="activity"></i> Terminal &amp; Mercados</a>
+        <a href="poker-dojo.html" class="eco-link"><i data-lucide="graduation-cap"></i> Poker Dojo</a>
+        <a href="poker-table.html" class="eco-link active"><i data-lucide="spade"></i> Mesa Poker 6-Max</a>
+        <a href="virtuals.html" class="eco-link"><i data-lucide="trophy"></i> Deportes Virtuales</a>
+        <a href="casino-lab.html" class="eco-link"><i data-lucide="dices"></i> Casino Lab</a>
+      </div>
+      <span class="eco-badge">ECOSISTEMA CALIBRATE</span>
+    </nav>
+
+    <div class="pk-grid">
+      <div>
+        <section class="table-arena">
+          <div class="seats-top" id="seats-top"></div>
+
+          <div class="table-center">
+            <div class="pot-pill">BOTE: <span id="pot-display">$0.00</span></div>
+            <div class="board-row" id="board-cards"></div>
+            <div class="hand-rank-badge" id="hero-hand-rank">Esperando reparto...</div>
+          </div>
+
+          <div class="seats-bottom" id="seats-bottom"></div>
+        </section>
+
+        <section class="controls-bar">
+          <div class="action-btns">
+            <button class="btn-pk btn-fold" id="btn-fold" onclick="heroAction('fold')" disabled>FOLD</button>
+            <button class="btn-pk btn-call" id="btn-call" onclick="heroAction('call')" disabled>CHECK</button>
+            <button class="btn-pk btn-raise" id="btn-raise" onclick="heroAction('raise')" disabled>BET $6</button>
+          </div>
+
+          <div class="raise-controls">
+            <span>Subir a:</span>
+            <input type="range" id="raise-slider" min="4" max="200" step="2" value="6" oninput="updateRaiseLabel()">
+            <strong style="color:var(--green);min-width:52px;" id="raise-val">$6</strong>
+            <button class="btn-ghost" onclick="setPotRaise()">POT</button>
+            <button class="btn-ghost" onclick="setAllInRaise()">ALL-IN</button>
+          </div>
+
+          <button class="btn-pk btn-call" id="btn-new-hand" onclick="startNewHand()">REPARTIR MANO</button>
+        </section>
+      </div>
+
+      <aside class="sidebar-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--border);">
+          <strong style="font-family:var(--font-mono);font-size:0.84rem;">REGISTRO DE MANO</strong>
+          <button class="btn-ghost" style="padding:3px 9px;font-size:0.68rem;" onclick="rebuyBots()">RECARGAR MESA</button>
+        </div>
+        <div class="log-feed" id="hand-log">
+          <div class="log-entry">Presiona <strong>REPARTIR MANO</strong> para sentarte en la mesa $1/$2 NLH (100bb).</div>
+        </div>
+
+        <div id="coach-feedback" class="coach-box hidden">
+          <div class="coach-title">COACH POST-MANO</div>
+          <div id="coach-text">Analizando línea de juego...</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="history.js"></script>
+  <script>
+    const BANKROLL_KEY = "calibrate_shared_bankroll";
+    const API_KEY_STORAGE = "calibrate_gemini_key";
+
+    let balance = parseFloat(localStorage.getItem(BANKROLL_KEY));
+    if (isNaN(balance)) balance = 1000.00;
+
+    function syncBalance(newVal) {
+      balance = +newVal.toFixed(2);
+      localStorage.setItem(BANKROLL_KEY, balance);
+      document.getElementById("ui-balance").textContent = `$${balance.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+    }
+
+    let players = [
+      { id: 0, name: "TÚ (HERO)", style: "HERO", vpip: "--", pfr: "--", stack: Math.min(200, balance), cards: [], bet: 0, folded: false, allIn: false },
+      { id: 1, name: "Viktor (Nit)", style: "NIT", vpip: "13%", pfr: "10%", stack: 200, cards: [], bet: 0, folded: false, allIn: false },
+      { id: 2, name: "Carlos (Station)", style: "STATION", vpip: "48%", pfr: "8%", stack: 200, cards: [], bet: 0, folded: false, allIn: false },
+      { id: 3, name: "Solver_Bot", style: "GTO", vpip: "24%", pfr: "20%", stack: 200, cards: [], bet: 0, folded: false, allIn: false },
+      { id: 4, name: "Isildur (LAG)", style: "LAG", vpip: "36%", pfr: "29%", stack: 200, cards: [], bet: 0, folded: false, allIn: false },
+      { id: 5, name: "Elena (TAG)", style: "TAG", vpip: "21%", pfr: "18%", stack: 200, cards: [], bet: 0, folded: false, allIn: false }
+    ];
+
+    let deck = [], board = [], pot = 0, currentBet = 0, dealerIdx = 0, turnIdx = 0;
+    let street = "IDLE", handInProgress = false, heroStartStack = 200, actorsLeft = 0;
+    let heroDecisions = [];
+    const SB = 1, BB = 2;
+
+    function addHandLog(msg, cls = "") {
+      const box = document.getElementById("hand-log");
+      const div = document.createElement("div");
+      div.className = `log-entry ${cls}`;
+      div.innerHTML = msg;
+      box.prepend(div);
+    }
+
+    function rebuyBots() {
+      if (handInProgress) return;
+      if (balance < 50) syncBalance(1000);
+      players.forEach(p => {
+        p.stack = p.id === 0 ? Math.min(200, balance) : 200;
+        p.folded = false; p.cards = []; p.bet = 0; p.lastAction = "";
+      });
+      renderTable();
+      addHandLog("Stacks recargados a 100bb ($200).");
+    }
+
+    const RANK_VAL = { "2":2,"3":3,"4":4,"5":5,"6":6,"7":7,"8":8,"9":9,"T":10,"J":11,"Q":12,"K":13,"A":14 };
+    const HAND_NAMES = ["Carta Alta","Pareja","Doble Pareja","Trío","Escalera","Color","Full House","Póker","Escalera de Color"];
+
+    function evaluate7Cards(cards) {
+      if (cards.length < 5) {
+        const v1 = RANK_VAL[cards[0].r], v2 = RANK_VAL[cards[1].r];
+        const isPair = v1 === v2, isSuited = cards[0].s === cards[1].s;
+        const score = isPair ? (200 + v1 * 10) : (v1 + v2 + (isSuited ? 6 : 0));
+        return { score, name: isPair ? `Pareja de ${cards[0].r}` : `Carta Alta ${v1 >= v2 ? cards[0].r : cards[1].r}` };
+      }
+
+      let bestScore = -1, bestRank = 0;
+      const n = cards.length;
+      for (let a = 0; a < n - 4; a++)
+        for (let b = a + 1; b < n - 3; b++)
+          for (let c = b + 1; c < n - 2; c++)
+            for (let d = c + 1; d < n - 1; d++)
+              for (let e = d + 1; e < n; e++) {
+                const res = score5([cards[a], cards[b], cards[c], cards[d], cards[e]]);
+                if (res.score > bestScore) { bestScore = res.score; bestRank = res.rank; }
+              }
+      return { score: bestScore, name: HAND_NAMES[bestRank] };
+    }
+
+    function score5(hand) {
+      const vals = hand.map(c => RANK_VAL[c.r]).sort((a, b) => b - a);
+      const suits = hand.map(c => c.s);
+      const isFlush = suits.every(s => s === suits[0]);
+
+      let isStraight = false, straightHigh = vals[0];
+      const unique = [...new Set(vals)];
+      if (unique.length === 5) {
+        if (unique[0] - unique[4] === 4) isStraight = true;
+        else if (unique[0] === 14 && unique[1] === 5 && unique[4] === 2) { isStraight = true; straightHigh = 5; }
+      }
+
+      const counts = {};
+      vals.forEach(v => counts[v] = (counts[v] || 0) + 1);
+      const groups = Object.entries(counts).map(([v, c]) => ({ v: +v, c })).sort((a, b) => b.c - a.c || b.v - a.v);
+
+      let rank = 0;
+      if (isStraight && isFlush) rank = 8;
+      else if (groups[0].c === 4) rank = 7;
+      else if (groups[0].c === 3 && groups[1].c === 2) rank = 6;
+      else if (isFlush) rank = 5;
+      else if (isStraight) rank = 4;
+      else if (groups[0].c === 3) rank = 3;
+      else if (groups[0].c === 2 && groups[1].c === 2) rank = 2;
+      else if (groups[0].c === 2) rank = 1;
+
+      const kickerScore = groups.reduce((acc, g, idx) => acc + g.v * Math.pow(15, 4 - idx), 0);
+      return { rank, score: rank * 1000000 + (isStraight ? straightHigh * 10000 : kickerScore) };
+    }
+
+    function buildDeck() {
+      const ranks = ["2","3","4","5","6","7","8","9","T","J","Q","K","A"], suits = ["♠","♥","♦","♣"], d = [];
+      for (const s of suits) for (const r of ranks) d.push({ r, s });
+      return d.sort(() => Math.random() - 0.5);
+    }
+
+    function startNewHand() {
+      if (handInProgress) return;
+      if (balance < 10) { addHandLog("Saldo bajo. Presiona RECARGAR MESA."); return; }
+
+      players[0].stack = Math.min(200, balance);
+      heroStartStack = players[0].stack;
+      heroDecisions = [];
+      document.getElementById("coach-feedback").classList.add("hidden");
+
+      players.forEach(p => {
+        if (p.id !== 0 && p.stack < 20) p.stack = 200;
+        p.cards = []; p.bet = 0; p.folded = false; p.allIn = false; p.lastAction = ""; p.isWinner = false;
+      });
+
+      deck = buildDeck(); board = []; pot = 0; handInProgress = true; street = "PREFLOP";
+      dealerIdx = (dealerIdx + 1) % 6;
+
+      document.getElementById("hand-log").innerHTML = "";
+      document.getElementById("btn-new-hand").disabled = true;
+
+      players.forEach(p => { p.cards = [deck.pop(), deck.pop()]; });
+
+      const sbIdx = (dealerIdx + 1) % 6, bbIdx = (dealerIdx + 2) % 6;
+      postBet(sbIdx, SB, "SB $1");
+      postBet(bbIdx, BB, "BB $2");
+      currentBet = BB;
+
+      addHandLog(`--- NUEVA MANO (Dealer: ${players[dealerIdx].name}) ---`, "street");
+      updateHeroHandRank();
+
+      turnIdx = (bbIdx + 1) % 6;
+      actorsLeft = 6;
+      renderTable();
+      processNextTurn();
+    }
+
+    function postBet(pIdx, amount, label = "") {
+      const p = players[pIdx], actual = Math.min(p.stack, amount);
+      p.stack = +(p.stack - actual).toFixed(2);
+      p.bet = +(p.bet + actual).toFixed(2);
+      pot = +(pot + actual).toFixed(2);
+      if (p.stack === 0) p.allIn = true;
+      if (label) p.lastAction = label;
+    }
+
+    function processNextTurn() {
+      if (!handInProgress) return;
+      const activePlayers = players.filter(p => !p.folded);
+      if (activePlayers.length === 1) { finishHandByFold(activePlayers[0]); return; }
+
+      const needAction = activePlayers.filter(p => !p.allIn && p.bet < currentBet);
+      if (actorsLeft <= 0 && needAction.length === 0) { advanceStreet(); return; }
+
+      const p = players[turnIdx];
+      if (p.folded || p.allIn) { actorsLeft--; turnIdx = (turnIdx + 1) % 6; processNextTurn(); return; }
+
+      renderTable();
+      if (p.id === 0) enableHeroControls();
+      else { disableHeroControls(); setTimeout(() => runBotDecision(p), 650); }
+    }
+
+    function runBotDecision(bot) {
+      const toCall = +(currentBet - bot.bet).toFixed(2);
+      const strength = evaluate7Cards([...bot.cards, ...board]).score;
+      let looseFactor = 0;
+      if (bot.style === "LAG") looseFactor = 35;
+      if (bot.style === "STATION") looseFactor = 25;
+      if (bot.style === "NIT") looseFactor = -30;
+      const eff = strength + looseFactor;
+
+      if (toCall === 0) {
+        if ((street === "PREFLOP" && eff > 235) || (street !== "PREFLOP" && eff > 1000000 && Math.random() < 0.65)) {
+          const betSize = Math.min(bot.stack, Math.max(BB, Math.round(pot * 0.5)));
+          postBet(bot.id, betSize, `BET $${betSize}`);
+          currentBet = bot.bet;
+          actorsLeft = players.filter(x => !x.folded && !x.allIn).length - 1;
+          addHandLog(`${bot.name} apuesta $${betSize}.`);
+        } else {
+          bot.lastAction = "CHECK"; actorsLeft--;
+          addHandLog(`${bot.name} pasa (Check).`);
+        }
+      } else {
+        const canAfford = toCall <= bot.stack * 0.45;
+        if ((street === "PREFLOP" && eff > 255) || (street !== "PREFLOP" && eff > 2000000 && Math.random() < 0.45)) {
+          const raiseTo = Math.min(bot.stack + bot.bet, currentBet * 2.5);
+          postBet(bot.id, +(raiseTo - bot.bet).toFixed(2), `RAISE $${raiseTo.toFixed(0)}`);
+          currentBet = bot.bet;
+          actorsLeft = players.filter(x => !x.folded && !x.allIn).length - 1;
+          addHandLog(`${bot.name} sube a $${raiseTo.toFixed(0)}.`);
+        } else if ((street === "PREFLOP" && eff > 205 && canAfford) || (street !== "PREFLOP" && eff > 950000) || (bot.style === "STATION" && toCall <= 12)) {
+          postBet(bot.id, toCall, `CALL $${toCall}`);
+          actorsLeft--;
+          addHandLog(`${bot.name} iguala $${toCall}.`);
+        } else {
+          bot.folded = true; bot.lastAction = "FOLD"; actorsLeft--;
+          addHandLog(`${bot.name} se retira (Fold).`);
+        }
+      }
+      turnIdx = (turnIdx + 1) % 6;
+      processNextTurn();
+    }
+
+    function enableHeroControls() {
+      const hero = players[0], toCall = +(currentBet - hero.bet).toFixed(2);
+      document.getElementById("btn-fold").disabled = false;
+      document.getElementById("btn-call").disabled = false;
+      document.getElementById("btn-call").textContent = toCall > 0 ? `CALL $${toCall}` : "CHECK";
+
+      const minRaise = Math.min(hero.stack + hero.bet, Math.max(BB, currentBet * 2));
+      const slider = document.getElementById("raise-slider");
+      slider.min = Math.max(2, Math.floor(minRaise));
+      slider.max = Math.max(slider.min, Math.floor(hero.stack + hero.bet));
+      slider.value = slider.min;
+      updateRaiseLabel();
+      document.getElementById("btn-raise").disabled = hero.stack <= toCall;
+    }
+
+    function disableHeroControls() {
+      document.getElementById("btn-fold").disabled = true;
+      document.getElementById("btn-call").disabled = true;
+      document.getElementById("btn-raise").disabled = true;
+    }
+
+    function updateRaiseLabel() {
+      const val = document.getElementById("raise-slider").value;
+      document.getElementById("raise-val").textContent = `$${val}`;
+      document.getElementById("btn-raise").textContent = currentBet > 0 ? `RAISE $${val}` : `BET $${val}`;
+    }
+
+    function setPotRaise() {
+      const slider = document.getElementById("raise-slider");
+      slider.value = Math.min(slider.max, Math.max(slider.min, Math.round(pot + currentBet)));
+      updateRaiseLabel();
+    }
+
+    function setAllInRaise() {
+      const slider = document.getElementById("raise-slider");
+      slider.value = slider.max;
+      updateRaiseLabel();
+    }
+
+    function heroAction(type) {
+      const hero = players[0], toCall = +(currentBet - hero.bet).toFixed(2);
+      disableHeroControls();
+
+      heroDecisions.push({
+        street,
+        action: type.toUpperCase(),
+        toCall,
+        pot,
+        handName: evaluate7Cards([...hero.cards, ...board]).name
+      });
+
+      if (type === "fold") {
+        hero.folded = true; hero.lastAction = "FOLD"; actorsLeft--;
+        addHandLog("Te retiras (Fold).");
+      } else if (type === "call") {
+        if (toCall > 0) { postBet(0, toCall, `CALL $${toCall}`); addHandLog(`Igualas $${toCall}.`); }
+        else { hero.lastAction = "CHECK"; addHandLog("Pasas (Check)."); }
+        actorsLeft--;
+      } else if (type === "raise") {
+        const targetBet = parseFloat(document.getElementById("raise-slider").value);
+        postBet(0, +(targetBet - hero.bet).toFixed(2), currentBet > 0 ? `RAISE $${targetBet}` : `BET $${targetBet}`);
+        currentBet = hero.bet;
+        actorsLeft = players.filter(x => !x.folded && !x.allIn).length - 1;
+        addHandLog(`Subes la apuesta a $${targetBet}.`);
+      }
+
+      turnIdx = (turnIdx + 1) % 6;
+      processNextTurn();
+    }
+
+    function advanceStreet() {
+      players.forEach(p => { p.bet = 0; if (!p.folded && !p.allIn) p.lastAction = ""; });
+      currentBet = 0;
+
+      if (street === "PREFLOP") { street = "FLOP"; board.push(deck.pop(), deck.pop(), deck.pop()); addHandLog(`--- FLOP: ${board.map(c => c.r + c.s).join(" ")} ---`, "street"); }
+      else if (street === "FLOP") { street = "TURN"; board.push(deck.pop()); addHandLog(`--- TURN: ${board[3].r + board[3].s} ---`, "street"); }
+      else if (street === "TURN") { street = "RIVER"; board.push(deck.pop()); addHandLog(`--- RIVER: ${board[4].r + board[4].s} ---`, "street"); }
+      else if (street === "RIVER") { showdown(); return; }
+
+      updateHeroHandRank();
+      const canAct = players.filter(p => !p.folded && !p.allIn);
+      if (canAct.length <= 1) { renderTable(); setTimeout(advanceStreet, 800); return; }
+
+      turnIdx = (dealerIdx + 1) % 6;
+      actorsLeft = canAct.length;
+      renderTable();
+      processNextTurn();
+    }
+
+    function finishHandByFold(winner) {
+      winner.stack = +(winner.stack + pot).toFixed(2);
+      winner.isWinner = true;
+      addHandLog(`¡${winner.name} gana el bote de $${pot.toFixed(2)} sin Showdown!`, "win");
+      concludeHand();
+    }
+
+    function showdown() {
+      street = "SHOWDOWN";
+      const contenders = players.filter(p => !p.folded);
+      let bestScore = -1, winners = [];
+      contenders.forEach(p => {
+        const res = evaluate7Cards([...p.cards, ...board]);
+        p.evalName = res.name;
+        if (res.score > bestScore) { bestScore = res.score; winners = [p]; }
+        else if (res.score === bestScore) winners.push(p);
+      });
+      const share = +(pot / winners.length).toFixed(2);
+      winners.forEach(w => { w.stack = +(w.stack + share).toFixed(2); w.isWinner = true; });
+      addHandLog(`SHOWDOWN: ¡Gana ${winners.map(w => `${w.name} (${w.evalName})`).join(" & ")} por $${pot.toFixed(2)}!`, "win");
+      concludeHand();
+    }
+
+    function concludeHand() {
+      handInProgress = false;
+      disableHeroControls();
+      document.getElementById("btn-new-hand").disabled = false;
+
+      const heroDiff = +(players[0].stack - heroStartStack).toFixed(2);
+      syncBalance(balance + heroDiff);
+
+      if (heroDiff !== 0 && typeof CalibrateHistory !== "undefined") {
+        const invested = Math.max(2, +(heroStartStack - players[0].stack + (heroDiff > 0 ? pot : 0)).toFixed(2));
+        CalibrateHistory.add({
+          module: "POKER 6-MAX",
+          title: `Mesa $1/$2 (${players[0].cards.map(c => c.r + c.s).join(" ")})`,
+          stake: invested,
+          odd: null,
+          payout: +(invested + heroDiff).toFixed(2)
+        });
+      }
+
+      renderTable();
+      generatePostHandFeedback(heroDiff);
+    }
+
+    async function generatePostHandFeedback(heroDiff) {
+      const box = document.getElementById("coach-feedback");
+      const textEl = document.getElementById("coach-text");
+      if (heroDecisions.length === 0) { box.classList.add("hidden"); return; }
+
+      box.classList.remove("hidden");
+      const apiKey = (localStorage.getItem(API_KEY_STORAGE) || "").trim();
+      const heroCardsStr = players[0].cards.map(c => c.r + c.s).join(" ");
+      const boardStr = board.map(c => c.r + c.s).join(" ") || "Preflop";
+      const finalHand = evaluate7Cards([...players[0].cards, ...board]).name;
+
+      const lastDec = heroDecisions[heroDecisions.length - 1];
+      const potOdds = lastDec.toCall > 0 ? Math.round((lastDec.toCall / (lastDec.pot + lastDec.toCall)) * 100) : 0;
+
+      let clarityMsg = `<div><strong>Mano:</strong> ${heroCardsStr} (${finalHand}) · <strong>Resultado:</strong> ${heroDiff >= 0 ? "+" : ""}$${heroDiff.toFixed(2)}</div>`;
+
+      if (lastDec.action === "CALL" && potOdds > 0) {
+        clarityMsg += `<div style="margin-top:4px;"><strong>Pot Odds:</strong> Pagaste $${lastDec.toCall} en un bote de $${lastDec.pot}, necesitabas al menos <strong>${potOdds}%</strong> de equidad para que el call sea rentable a largo plazo.</div>`;
+      } else if (lastDec.action === "FOLD") {
+        clarityMsg += `<div style="margin-top:4px;"><strong>Fold:</strong> Evitaste comprometer fichas en un spot donde tu mano (${lastDec.handName}) perdía equidad frente a la acción en el bote.</div>`;
+      } else if (lastDec.action === "RAISE") {
+        clarityMsg += `<div style="margin-top:4px;"><strong>Agresión:</strong> Tomaste la iniciativa para construir bote por valor o generar fold equity.</div>`;
+      }
+
+      clarityMsg += `<div style="margin-top:4px;color:var(--text-secondary);"><strong>Diagnóstico:</strong> ${
+        heroDiff > 0
+          ? "Buena línea: ganaste el bote o capitalizaste la ventaja de tu mano/posición."
+          : "Revisa si pagaste apuestas grandes con una mano media sin suficientes odds o contra rangos más fuertes."
+      }</div>`;
+
+      textEl.innerHTML = clarityMsg;
+
+      if (!apiKey || !apiKey.startsWith("AIza")) {
+        textEl.innerHTML += `<div style="margin-top:6px;font-family:var(--font-mono);font-size:0.68rem;color:var(--amber);">Configura una API Key de Google AI Studio (AIza...) en la pestaña Terminal para activar el análisis de Gemini.</div>`;
+        return;
+      }
+
+      const aiDiv = document.createElement("div");
+      aiDiv.style.cssText = "margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.1);font-size:0.76rem;";
+      aiDiv.textContent = "Consultando análisis detallado con Gemini...";
+      textEl.appendChild(aiDiv);
+
+      const seq = heroDecisions.map(d => `${d.street}: ${d.action} (Bote $${d.pot}, Jugada: ${d.handName})`).join(" -> ");
+      const prompt = `Actúa como entrenador de Poker Texas Hold'em 6-Max ($1/$2). Analiza en español en 3 puntos breves y claros:
+1) Evaluación de la decisión clave (${seq}) con mano ${heroCardsStr} y board ${boardStr}.
+2) Si fue +EV o -EV y por qué.
+3) Un consejo concreto para la próxima mano.
+Resultado neto: ${heroDiff >= 0 ? "+" : ""}$${heroDiff.toFixed(2)}.`;
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await res.json();
+        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        aiDiv.innerHTML = reply ? reply.replace(/\n/g, "<br>") : "No se recibió texto de Gemini.";
+      } catch {
+        aiDiv.textContent = "No se pudo conectar con Gemini API en este momento.";
+      }
+    }
+
+    function cardHtml(c, hidden = false, small = false) {
+      const sz = small ? "sm" : "";
+      if (hidden) return `<div class="p-card ${sz} back">?</div>`;
+      const isRed = c.s === "♥" || c.s === "♦";
+      return `<div class="p-card ${sz} ${isRed ? "red" : ""}"><span>${c.r}</span><span style="line-height:1;">${c.s}</span></div>`;
+    }
+
+    function updateHeroHandRank() {
+      const hero = players[0];
+      if (hero.cards.length === 2) {
+        const res = evaluate7Cards([...hero.cards, ...board]);
+        document.getElementById("hero-hand-rank").textContent = `Tu jugada: ${res.name}`;
+      }
+    }
+
+    function renderSeat(p) {
+      const isTurn = handInProgress && turnIdx === p.id && !p.folded && !p.allIn;
+      const showCards = p.id === 0 || (street === "SHOWDOWN" && !p.folded);
+      let cardsHtml = "";
+      if (p.cards.length === 2) cardsHtml = p.cards.map(c => cardHtml(c, !showCards, p.id !== 0)).join("");
+
+      return `
+        <div class="seat-box ${isTurn ? "active-turn" : ""} ${p.folded ? "folded" : ""} ${p.isWinner ? "winner" : ""}">
+          ${dealerIdx === p.id ? `<div class="dealer-btn">D</div>` : ""}
+          <div class="seat-header">
+            <span class="seat-name">${p.name}</span>
+            <span class="seat-hud">${p.id === 0 ? "100bb" : `VPIP ${p.vpip}`}</span>
+          </div>
+          <div class="cards-mini-row">${cardsHtml}</div>
+          <div class="seat-stack">$${p.stack.toFixed(2)}</div>
+          ${p.lastAction ? `<div class="seat-action-tag">${p.lastAction}</div>` : ""}
+        </div>`;
+    }
+
+    function renderTable() {
+      document.getElementById("pot-display").textContent = `$${pot.toFixed(2)}`;
+      document.getElementById("seats-top").innerHTML = [players[2], players[3], players[4]].map(renderSeat).join("");
+      document.getElementById("seats-bottom").innerHTML = [players[1], players[0], players[5]].map(renderSeat).join("");
+
+      let boardHtml = board.map(c => cardHtml(c)).join("");
+      for (let i = board.length; i < 5; i++) boardHtml += `<div class="p-card empty">-</div>`;
+      document.getElementById("board-cards").innerHTML = boardHtml;
+    }
+
+    syncBalance(balance);
+    renderTable();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
